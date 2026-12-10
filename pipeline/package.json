@@ -1,0 +1,17 @@
+{
+  "name": "@resultify-aws/pipeline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "cli": "tsx cli.ts",
+    "build:lambdas": "node build.mjs"
+  },
+  "dependencies": {
+    "@resultify-aws/shared": "*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15"
+  }
+}
