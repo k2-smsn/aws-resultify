@@ -45,6 +45,21 @@ export const config = {
     bothPlayersBonus: 50,
   },
 
+  // ENGINE
+  // Stockfish searches every position of a game to a fixed depth. MultiPV 2 keeps the second best line too, which
+  // shows when a move was the only good one.
+  engine: {
+    depth: 18,
+    threads: 4,
+    hashMb: 256,
+    multiPv: 2,
+    startTimeoutMs: 15_000,
+    // One position at depth 18 with two lines takes a few seconds on four threads, so a minute means the engine is
+    // stuck.
+    positionTimeoutMs: 60_000,
+    maxRestarts: 2,
+  },
+
   // The window `--dry` looks back over.
   dryRunDays: 28,
 } as const;
