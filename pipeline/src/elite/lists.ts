@@ -1,0 +1,40 @@
+// The lists behind the elite filter. Every pattern is matched against the full Lichess tour name, such as
+// "FIDE World Chess Championship 2026", "Tata Steel Chess 2026 | Masters" or "GCT: Sinquefield Cup 2026".
+// Patterns are anchored to the way Lichess names each event, so look-alikes such as "Amelia Grand Chess Tour",
+// "FIDE World Cup Cadets" or "German Championship Candidates" stay out.
+
+export interface AllowEntry {
+  label: string;
+  pattern: RegExp;
+  weight: number;
+}
+
+export interface Rule {
+  reason: string;
+  pattern: RegExp;
+}
+
+// ALLOW LIST
+// Only these events are in. The first match gives the event its ranking weight. Women's sections, the Tata Steel
+// Challengers and the Tata Steel India events are left out.
+export const ALLOW_LIST: AllowEntry[] = [
+  {
+    label: "World Championship",
+    pattern: /^FIDE World (Chess )?Championship( Match)? \d{4}\b/i,
+    weight: 100,
+  },
+  { label: "Candidates", pattern: /^FIDE Candidates\b(?!.*\bWomen)/i, weight: 95 },
+  { label: "World Cup", pattern: /^FIDE World Cup \d{4}\b/i, weight: 90 },
+  { label: "Tata Steel Masters", pattern: /^Tata Steel Chess \d{4}\b.*\bMasters\b/i, weight: 80 },
+  {
+    label: "Grand Chess Tour",
+    pattern: /^GCT:|^\d{4} Grand Chess Tour\b|\| Grand Chess Tour \d{4}$/i,
+    weight: 80,
+  },
+];
+
+// VARIANT RULES
+// These come before the allow list, because the engine and the writer only handle standard chess.
+export const VARIANT_RULES: Rule[] = [
+  { reason: "not standard chess", pattern: /\b(Freestyle|Fischer Random|Chess ?960|Chess9LX|Crazyhouse|Bughouse)\b/i },
+];

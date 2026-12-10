@@ -8,7 +8,8 @@
     "build:lambdas": "node build.mjs"
   },
   "dependencies": {
-    "@resultify-aws/shared": "*"
+    "@resultify-aws/shared": "*",
+    "chess.js": "^1.4.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
