@@ -9,6 +9,7 @@ export const config = {
   // Lichess asks clients to wait a full minute after a 429 before the next request.
   lichess: {
     baseUrl: "https://lichess.org",
+    explorerUrl: "https://explorer.lichess.ovh",
     userAgent: "resultify-aws pipeline",
     rateLimitWaitMs: 60_000,
     maxRetries: 2,
@@ -58,6 +59,84 @@ export const config = {
     // stuck.
     positionTimeoutMs: 60_000,
     maxRestarts: 2,
+  },
+
+  // FACTS
+  // Moments are found from winning chances, not raw centipawns, so a swing in a position that is already lost
+  // counts for little. A chance is a number from 0 to 1 for the side named.
+  facts: {
+    // Lichess turns centipawns into a winning chance with `1 / (1 + exp(-k * cp))`, clamped to 10 pawns.
+    chanceSlope: 0.00368208,
+    cpClamp: 1000,
+    // Chance losses that make a move a mistake or a blunder. They match the Lichess analysis, which uses 0.2 and 0.3 on
+    // a scale from -1 to 1.
+    mistakeLoss: 0.1,
+    blunderLoss: 0.15,
+    // A game has turned at the move after which the side ahead climbed from below `turningFrom` to stay at or above
+    // `turningHold` until the end.
+    turningHold: 0.75,
+    turningFrom: 0.6,
+    // A move is the only one when the best line keeps at least `onlyMoveFloor` and the second line is at least
+    // `onlyMoveGap` worse.
+    onlyMoveFloor: 0.35,
+    onlyMoveGap: 0.2,
+    // A sacrifice leaves the mover at least this many points of material down after each of their next two moves, and loses no more than
+    // `sacrificeMaxLoss` of the mover's chance.
+    sacrificePoints: 2,
+    sacrificeMaxLoss: 0.06,
+    sacrificeFloor: 0.3,
+    // A side at or above this chance has won already, so giving material back is not a sacrifice, and a clock running
+    // low in a game already decided is not time trouble worth telling.
+    decidedChance: 0.9,
+    // A clock under this many seconds after a move is time trouble.
+    timeTroubleSeconds: { classical: 300, rapid: 60, blitz: 15, armageddon: 15 },
+    maxMoments: 8,
+    // A long defence can be a string of only moves. A game keeps this many moments that are nothing but an only move,
+    // the strongest ones, so they neither fill the sections nor the drama score.
+    maxPlainOnlyMoves: 2,
+    // A moment matters by the chance it swung, plus a weight for each kind it is.
+    momentWeights: {
+      "turning-point": 0.5,
+      sacrifice: 0.4,
+      "only-move": 0.3,
+      blunder: 0.3,
+      mistake: 0.1,
+      "time-trouble": 0.05,
+    },
+    // The masters explorer is asked about at most this many plies, and a position seen in fewer master games than
+    // `theoryMinGames` is out of theory.
+    maxBookPlies: 40,
+    theoryMinGames: 1,
+    // FIDE estimates a game's length as the base time plus 60 moves of increment. Up to 10 minutes is blitz and
+    // under 60 is rapid. A `TimeControl` base up to 120 is read as minutes, a larger one as seconds.
+    estimateMoves: 60,
+    blitzMaxSeconds: 600,
+    rapidMaxSeconds: 3600,
+    minuteBaseMax: 120,
+    // A draw shorter than this many plies is a short draw, and its score is cut by `shortDrawFactor`.
+    shortDrawPlies: 50,
+    shortDrawFactor: 0.3,
+    // The tier score adds these parts, each up to its cap, and gives a number from 0 to 100.
+    score: {
+      // Points for each unit of moment importance.
+      dramaPerImportance: 10,
+      dramaCap: 40,
+      decisive: 10,
+      stageCap: 15,
+      playersCap: 10,
+      // The player score from the ranking that earns the full players part.
+      playersFull: 150,
+      sacrifice: 10,
+      onlyMove: 5,
+      longGamePlies: 100,
+      longGame: 10,
+    },
+    // The lowest score of each tier above grey.
+    tierFloors: { blue: 25, green: 45, gold: 65 },
+    // Reading time: words for the verdict and for each section, read at this many words a minute.
+    verdictWords: 40,
+    sectionWords: 60,
+    wordsPerMinute: 230,
   },
 
   // The window `--dry` looks back over.

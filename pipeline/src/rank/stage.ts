@@ -16,7 +16,7 @@ export function stageOf(roundName: string): Stage {
   return { kind, label: roundName.trim(), weight: config.rank.stageWeights[kind] };
 }
 
-const STAGE_PATTERNS: [StageKind, RegExp][] = [
+export const STAGE_PATTERNS: [StageKind, RegExp][] = [
   ["semifinal", /\bsemi[- ]?finals?\b/i],
   ["quarterfinal", /\bquarter[- ]?finals?\b/i],
   ["final", /(?<!semi[- ]?|quarter[- ]?)\bfinals?\b/i],

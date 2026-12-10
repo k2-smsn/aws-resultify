@@ -46,8 +46,10 @@ function candidate(gameId: string, eventWeight: number, roundName: string, ratin
     black: { name: "Black", rating },
     result: "1-0",
     timeControlTag: undefined,
+    fideTc: undefined,
     lichessUrl: `https://lichess.org/broadcast/x/y/r/${gameId}`,
     eventWeight,
+    pgn: "",
   };
 }
 

@@ -14,6 +14,8 @@ export interface JudgedTour {
   name: string;
   tier: number | undefined;
   url: string;
+  // The FIDE rating category Lichess lists for the tour, such as "standard" or "rapid". Undefined when not listed.
+  fideTc: string | undefined;
   decision: EventDecision;
 }
 
@@ -29,8 +31,11 @@ export interface Candidate {
   black: Player;
   result: Result;
   timeControlTag: string | undefined;
+  fideTc: string | undefined;
   lichessUrl: string;
   eventWeight: number;
+  // The game as Lichess sent it, moves included.
+  pgn: string;
 }
 
 export interface RankedCandidate extends Candidate {

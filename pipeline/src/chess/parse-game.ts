@@ -28,6 +28,12 @@ export function parseGame(pgn: string): ParsedGame {
   return { headers, plies };
 }
 
+// The start position, then the position after each ply, as the engine evaluates them.
+export function positionFens(game: ParsedGame): string[] {
+  const start = new Chess(game.headers["FEN"]).fen();
+  return [start, ...game.plies.map((ply) => ply.fen)];
+}
+
 // Variations, numeric annotation glyphs, move numbers and the result are dropped. A comment belongs to the move
 // before it.
 function tokenizeMovetext(movetext: string): MoveToken[] {

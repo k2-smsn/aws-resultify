@@ -1,8 +1,7 @@
 // Evaluates one game from a PGN file with the local engine and prints each move's evaluation, the biggest swings
 // and the final evaluation next to the result, so the engine output can be checked by eye.
 import { readFile } from "node:fs/promises";
-import { Chess } from "chess.js";
-import { parseGame, type ParsedGame } from "../chess/parse-game";
+import { parseGame, positionFens, type ParsedGame } from "../chess/parse-game";
 import { splitPgn } from "../chess/pgn";
 import type { DataStore } from "../storage/storage";
 import { getGameEvals, type GameEvalsResult } from "./game-evals";
@@ -50,11 +49,6 @@ function gameIdOf(game: ParsedGame, options: CheckEvalsOptions): string {
   const url = game.headers["GameURL"];
   if (url) return url.replace(/\/+$/, "").split("/").at(-1) ?? url;
   return `local-${options.gameNumber}`;
-}
-
-function positionFens(game: ParsedGame): string[] {
-  const start = new Chess(game.headers["FEN"]).fen();
-  return [start, ...game.plies.map((ply) => ply.fen)];
 }
 
 function formatReport(game: ParsedGame, result: GameEvalsResult, elapsedMs: number): string {

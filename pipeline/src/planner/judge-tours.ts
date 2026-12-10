@@ -12,8 +12,15 @@ export async function judgeTours(entries: TopEntry[]): Promise<JudgedTour[]> {
   return [...listed, ...siblings];
 }
 
-function judgeTour(tour: LichessTour): JudgedTour {
-  return { id: tour.id, name: tour.name, tier: tour.tier, url: tour.url, decision: judgeEvent(tour.name) };
+export function judgeTour(tour: LichessTour): JudgedTour {
+  return {
+    id: tour.id,
+    name: tour.name,
+    tier: tour.tier,
+    url: tour.url,
+    fideTc: tour.info?.fideTC,
+    decision: judgeEvent(tour.name),
+  };
 }
 
 function isWorthExpanding(entry: TopEntry): boolean {
@@ -42,6 +49,6 @@ async function judgeGroupSiblings(entries: TopEntry[], listed: Set<string>): Pro
 // so a sibling that is out is judged without fetching it.
 async function judgeSibling(id: string, groupedName: string): Promise<JudgedTour> {
   const byName = judgeEvent(groupedName);
-  if (!byName.elite) return { id, name: groupedName, tier: undefined, url: "", decision: byName };
+  if (!byName.elite) return { id, name: groupedName, tier: undefined, url: "", fideTc: undefined, decision: byName };
   return judgeTour((await getTour(id)).tour);
 }

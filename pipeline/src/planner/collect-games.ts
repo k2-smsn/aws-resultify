@@ -22,7 +22,7 @@ export async function collectGames(tours: JudgedTour[], window: Window): Promise
 async function collectTour(tour: JudgedTour, window: Window): Promise<CollectedGames> {
   try {
     const rounds = await fetchRoundsInWindow(tour.id, window);
-    const games = rounds.size === 0 ? [] : splitPgn(await getTourPgn(tour.id)).map(readHeaders);
+    const games = rounds.size === 0 ? [] : splitPgn(await getTourPgn(tour.id));
     return { candidates: gamesInRounds(games, tour, rounds), failures: [] };
   } catch (error) {
     return { candidates: [], failures: [`tour ${tour.id} ${tour.name}: ${errorText(error)}`] };
@@ -47,10 +47,12 @@ function finishedInWindow(round: LichessRound, window: Window): boolean {
   return finishedAt !== undefined && finishedAt >= window.since && finishedAt < window.until;
 }
 
-function gamesInRounds(games: Headers[], tour: JudgedTour, rounds: Map<string, LichessRound>): Candidate[] {
-  return games.flatMap((headers) => {
+// Turns the games of a tour or round PGN into candidates. A game whose round is not in `rounds` is left out.
+export function gamesInRounds(games: string[], tour: JudgedTour, rounds: Map<string, LichessRound>): Candidate[] {
+  return games.flatMap((pgn) => {
+    const headers = readHeaders(pgn);
     const round = rounds.get(roundIdOf(headers));
-    return (round && toCandidate(headers, tour, round)) ?? [];
+    return (round && toCandidate(headers, pgn, tour, round)) ?? [];
   });
 }
 
@@ -61,7 +63,7 @@ function roundIdOf(headers: Headers): string {
 
 // Unfinished games, chess variants, games from a set position, games with an engine player and games below the
 // rating floor are left out.
-function toCandidate(headers: Headers, tour: JudgedTour, round: LichessRound): Candidate | undefined {
+function toCandidate(headers: Headers, pgn: string, tour: JudgedTour, round: LichessRound): Candidate | undefined {
   const result = readResult(headers["Result"]);
   const lichessUrl = headers["GameURL"] ?? headers["Site"] ?? "";
   const white = readPlayer(headers, "White");
@@ -79,8 +81,10 @@ function toCandidate(headers: Headers, tour: JudgedTour, round: LichessRound): C
     black,
     result,
     timeControlTag: headers["TimeControl"],
+    fideTc: tour.fideTc,
     lichessUrl,
     eventWeight: tour.decision.weight,
+    pgn,
   };
 }
 

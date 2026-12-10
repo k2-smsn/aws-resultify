@@ -12,17 +12,22 @@ export class LichessError extends Error {
 }
 
 export async function lichessText(path: string, accept: string): Promise<string> {
-  const response = await fetchWithRateLimit(buildUrl(path), buildHeaders(accept));
-  await throwUnlessOk(response, path);
-  return response.text();
+  return requestText(config.lichess.baseUrl, path, accept);
 }
 
 export async function lichessJson<T>(path: string): Promise<T> {
   return JSON.parse(await lichessText(path, "application/json")) as T;
 }
 
-function buildUrl(path: string): string {
-  return `${config.lichess.baseUrl}${path}`;
+// The opening explorer is a separate Lichess host with the same rate limit rule.
+export async function explorerJson<T>(path: string): Promise<T> {
+  return JSON.parse(await requestText(config.lichess.explorerUrl, path, "application/json")) as T;
+}
+
+async function requestText(baseUrl: string, path: string, accept: string): Promise<string> {
+  const response = await fetchWithRateLimit(`${baseUrl}${path}`, buildHeaders(accept));
+  await throwUnlessOk(response, path);
+  return response.text();
 }
 
 // A token is optional. It only raises the rate limit.
