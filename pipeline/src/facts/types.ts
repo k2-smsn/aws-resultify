@@ -74,6 +74,8 @@ export interface GameScore {
 // Everything the writer needs for one game. `game` is complete apart from the text fields, which are empty.
 export interface GameFacts {
   game: Game;
+  // Every move of the game in standard notation, White's first move first.
+  moves: string[];
   opening: OpeningFacts;
   sections: SectionFacts[];
   score: GameScore;

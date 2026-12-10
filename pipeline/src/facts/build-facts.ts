@@ -36,5 +36,15 @@ export function buildGameFacts(input: FactsInput): GameFacts {
     white: candidate.white,
     black: candidate.black,
   });
-  return { game: assembleGame(candidate, timeControl, score.tier, sections), opening, sections, score };
+  return {
+    game: assembleGame(candidate, timeControl, score.tier, sections),
+    moves: sanMoves(game),
+    opening,
+    sections,
+    score,
+  };
+}
+
+function sanMoves(game: ParsedGame): string[] {
+  return game.plies.map((ply) => ply.san);
 }

@@ -3,17 +3,20 @@
 // and `--all` also prints the events below the group expansion tier.
 // `--evals <pgn file>` evaluates one game of the file with Stockfish and prints the result. `--game <n>` picks the
 // game, the first by default. Evaluations are cached under `local-content/data/evals/`.
-// `--no-ai --round <id>` analyses the top games of one round of an elite event up to the facts, and
-// `--no-ai --pgn <file>` does the same for one game of a PGN file, picked with `--game <n>`. The facts go to
-// `local-content/data/facts/` and the facts-only game files to `local-content/content/games/`.
+// `--round <id>` analyses the top games of one round of an elite event and has Bedrock write their text, and
+// `--pgn <file>` does the same for one game of a PGN file, picked with `--game <n>`. With `--no-ai` both stop at
+// the facts. The facts go to `local-content/data/facts/` and the game files to `local-content/content/games/`.
+// `--write <id,id>` writes the text again for games already analysed, from their stored facts and evaluations.
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { factsRun } from "./src/analyser/facts-run";
+import { analyseRun } from "./src/analyser/analyse-run";
+import { writeRun } from "./src/analyser/write-run";
 import { config } from "./src/config";
 import { checkEvals } from "./src/engine/check-evals";
 import { dryRun } from "./src/planner/dry-run";
 import { createLocalStore } from "./src/storage/local-store";
+import { createBedrockModel } from "./src/writer/bedrock-model";
 
 const ENV_FILE = fileURLToPath(new URL("../.env", import.meta.url));
 const DATA_ROOT = fileURLToPath(new URL("../local-content/data", import.meta.url));
@@ -24,8 +27,9 @@ export async function main(args: string[]): Promise<void> {
   const options = readOptions(args);
   if (options.dry) return dryRun({ days: options.days, all: options.all }, Date.now());
   if (options.evals) return checkEvals({ pgnPath: options.evals, gameNumber: options.game }, createLocalStore(DATA_ROOT));
-  if (options.noAi) return factsRun({ round: options.round, pgn: options.pgn, gameNumber: options.game }, localStores());
-  throw new Error("Pass --dry, --evals <pgn file> or --no-ai.");
+  if (options.write) return writeRun(options.write.split(","), localStores(), createBedrockModel());
+  if (options.round || options.pgn) return analyseRun(analyseOptions(options), localStores(), modelFor(options));
+  throw new Error("Pass --dry, --evals <pgn file>, --round <id>, --pgn <file> or --write <id>.");
 }
 
 interface CliOptions {
@@ -35,6 +39,7 @@ interface CliOptions {
   evals: string | undefined;
   game: number;
   noAi: boolean;
+  write: string | undefined;
   round: string | undefined;
   pgn: string | undefined;
 }
@@ -47,6 +52,14 @@ function localStores() {
   return { data: createLocalStore(DATA_ROOT), content: createLocalStore(CONTENT_ROOT) };
 }
 
+function analyseOptions(options: CliOptions) {
+  return { round: options.round, pgn: options.pgn, gameNumber: options.game };
+}
+
+function modelFor(options: CliOptions) {
+  return options.noAi ? undefined : createBedrockModel();
+}
+
 function readOptions(args: string[]): CliOptions {
   const { values } = parseArgs({
     args,
@@ -57,6 +70,7 @@ function readOptions(args: string[]): CliOptions {
       evals: { type: "string" },
       game: { type: "string", default: "1" },
       "no-ai": { type: "boolean", default: false },
+      write: { type: "string" },
       round: { type: "string" },
       pgn: { type: "string" },
     },
@@ -68,6 +82,7 @@ function readOptions(args: string[]): CliOptions {
     evals: values.evals,
     game: readPositive("--game", values.game),
     noAi: values["no-ai"],
+    write: values.write,
     round: values.round,
     pgn: values.pgn,
   };

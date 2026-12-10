@@ -8,6 +8,7 @@
     "build:lambdas": "node build.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
     "@resultify-aws/shared": "*",
     "chess.js": "^1.4.0"
   },

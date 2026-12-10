@@ -3,7 +3,6 @@
 export const config = {
   region: "ap-southeast-2",
   gamesPerRun: 10,
-  bedrockModelId: "au.anthropic.claude-haiku-5-5",
 
   // LICHESS
   // Lichess asks clients to wait a full minute after a 429 before the next request.
@@ -137,6 +136,38 @@ export const config = {
     verdictWords: 40,
     sectionWords: 60,
     wordsPerMinute: 230,
+  },
+
+  // WRITER
+  // Bedrock writes the verdict, the keywords and each section's title and body from the facts. The validator checks
+  // the text, and a draft that breaks a rule is sent back once with its problems listed.
+  writer: {
+    // The Australian cross-region inference profile keeps requests inside Australia.
+    modelId: "au.anthropic.claude-haiku-5-5",
+    maxTokens: 4000,
+    // The SDK tries a throttled or failed call this many times in all, waiting longer after each try.
+    maxAttempts: 6,
+    // How many moves of each engine line the brief shows. The text may name only moves the brief shows.
+    linePlies: 6,
+    // The engine's preferred line is shown only when the move played lost at least this much of the mover's chance,
+    // so a move nearly as good as the best is not presented as a missed chance.
+    preferredMinLoss: 0.03,
+    // The brief tells a side's position in words, not numbers. A side whose chance is at least `from` gets the
+    // word, checked from the top down.
+    chanceWords: [
+      { from: 0.9, word: "winning" },
+      { from: 0.7, word: "clearly better" },
+      { from: 0.58, word: "slightly better" },
+      { from: 0.42, word: "about equal" },
+      { from: 0.3, word: "slightly worse" },
+      { from: 0.1, word: "clearly worse" },
+      { from: 0, word: "lost" },
+    ],
+    verdictSentences: { min: 1, max: 2 },
+    bodySentences: { min: 2, max: 4 },
+    keywords: { min: 1, max: 3 },
+    keywordWords: 3,
+    titleWords: 8,
   },
 
   // The window `--dry` looks back over.
