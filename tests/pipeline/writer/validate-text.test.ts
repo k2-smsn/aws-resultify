@@ -48,3 +48,12 @@ describe("findProblems", () => {
 function withBody(index: number, body: string): WriterText {
   return { ...GOOD_TEXT, sections: GOOD_TEXT.sections.map((section, at) => (at === index ? { ...section, body } : section)) };
 }
+
+describe("findProblems on the ending", () => {
+  it("flags an ending the board does not show", () => {
+    const text = withBody(4, "After 40...g6 White ran out of useful moves. Niemann resigned with his king cut off.");
+    expect(findProblems(text, BRIEF)).toEqual([
+      'Section 5 body says how the game ended ("resigned"), but the brief does not know whether it was a resignation, an agreed draw or a loss on time. Give only the result.',
+    ]);
+  });
+});

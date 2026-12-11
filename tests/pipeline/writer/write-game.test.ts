@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { WriterError } from "../../../pipeline/src/writer/draft-text";
 import type { ChatMessage, TextModel, WriterText } from "../../../pipeline/src/writer/types";
 import { writeGame } from "../../../pipeline/src/writer/write-game";
-import { EVALS, FACTS, GOOD_TEXT } from "./fixture";
+import { answerJson, EVALS, FACTS, GOOD_TEXT } from "./fixture";
 
 // A model that gives its answers in order and keeps every conversation it was sent.
 function fakeModel(answers: string[]): TextModel & { calls: ChatMessage[][] } {
@@ -25,7 +25,7 @@ const BAD_TEXT: WriterText = {
 
 describe("writeGame", () => {
   it("fills the text and keeps every fact", async () => {
-    const game = await writeGame(FACTS, EVALS, fakeModel([JSON.stringify(GOOD_TEXT)]));
+    const game = await writeGame(FACTS, EVALS, fakeModel([answerJson(GOOD_TEXT)]));
     expect(game.verdict).toBe(GOOD_TEXT.verdict);
     expect(game.keywords).toEqual([
       { text: "pawn endgame", tier: FACTS.game.tier },
@@ -36,7 +36,7 @@ describe("writeGame", () => {
   });
 
   it("sends a draft with problems back once, with the problems listed", async () => {
-    const model = fakeModel([JSON.stringify(BAD_TEXT), JSON.stringify(GOOD_TEXT)]);
+    const model = fakeModel([answerJson(BAD_TEXT), answerJson(GOOD_TEXT)]);
     const game = await writeGame(FACTS, EVALS, model);
     expect(game.verdict).toBe(GOOD_TEXT.verdict);
     expect(model.calls).toHaveLength(2);
@@ -45,12 +45,19 @@ describe("writeGame", () => {
   });
 
   it("retries an answer that is not JSON", async () => {
-    const model = fakeModel(["not json", JSON.stringify(GOOD_TEXT)]);
+    const model = fakeModel(["not json", answerJson(GOOD_TEXT)]);
     await expect(writeGame(FACTS, EVALS, model)).resolves.toMatchObject({ verdict: GOOD_TEXT.verdict });
   });
 
+  it("retries an answer that misses a section", async () => {
+    const short = answerJson({ ...GOOD_TEXT, sections: GOOD_TEXT.sections.slice(0, 4) });
+    const model = fakeModel([short, answerJson(GOOD_TEXT)]);
+    await writeGame(FACTS, EVALS, model);
+    expect(model.calls[1]![2]!.text).toContain("section_5");
+  });
+
   it("fails when the second draft still has problems", async () => {
-    const model = fakeModel([JSON.stringify(BAD_TEXT), JSON.stringify(BAD_TEXT)]);
+    const model = fakeModel([answerJson(BAD_TEXT), answerJson(BAD_TEXT)]);
     await expect(writeGame(FACTS, EVALS, model)).rejects.toBeInstanceOf(WriterError);
   });
 });

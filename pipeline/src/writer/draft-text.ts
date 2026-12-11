@@ -1,7 +1,7 @@
 // Asks the model for the text and checks it. A draft with problems goes back once, in the same conversation, with
 // the problems listed. A second draft with problems fails the game, so nothing unchecked is ever published.
 import { SYSTEM_PROMPT, retryMessage } from "./prompt";
-import { parseWriterText } from "./response-schema";
+import { parseWriterText, writerSchema } from "./response-schema";
 import type { ChatMessage, GameBrief, TextModel, WriterText } from "./types";
 import { findProblems } from "./validate-text";
 
@@ -32,14 +32,14 @@ interface Draft {
 }
 
 async function attempt(model: TextModel, messages: ChatMessage[], brief: GameBrief): Promise<Draft> {
-  const raw = await model.complete(SYSTEM_PROMPT, messages);
+  const raw = await model.complete(SYSTEM_PROMPT, messages, writerSchema(brief.sectionCount));
   const problems = reviewDraft(raw, brief);
-  return { raw, text: problems.length ? undefined : parseWriterText(raw), problems };
+  return { raw, text: problems.length ? undefined : parseWriterText(raw, brief.sectionCount), problems };
 }
 
 function reviewDraft(raw: string, brief: GameBrief): string[] {
   try {
-    return findProblems(parseWriterText(raw), brief);
+    return findProblems(parseWriterText(raw, brief.sectionCount), brief);
   } catch (error) {
     return [`The answer is not valid JSON of the required shape: ${(error as Error).message}`];
   }

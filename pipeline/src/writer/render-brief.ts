@@ -3,18 +3,19 @@ import type { Player } from "@resultify-aws/shared";
 import { config } from "../config";
 import { moveLabel } from "../chess/san";
 import type { GameFacts, OpeningFacts, SectionFacts, Side } from "../facts/types";
-import type { MoveRef, SectionLines } from "./types";
+import type { BoardEnding } from "../chess/ending";
+import type { MoveRef, SectionContext } from "./types";
 
-export function renderBrief(facts: GameFacts, lines: SectionLines[]): string {
+export function renderBrief(facts: GameFacts, contexts: SectionContext[], ending: BoardEnding | undefined): string {
   return [
-    gameBlock(facts),
+    gameBlock(facts, ending),
     "SECTIONS",
     `Write exactly ${facts.sections.length} sections, in this order.`,
-    ...facts.sections.map((section, index) => sectionBlock(facts, section, lines[index]!, index + 1)),
+    ...facts.sections.map((section, index) => sectionBlock(facts, section, contexts[index]!, index + 1)),
   ].join("\n\n");
 }
 
-function gameBlock(facts: GameFacts): string {
+function gameBlock(facts: GameFacts, ending: BoardEnding | undefined): string {
   const { game } = facts;
   return [
     "GAME",
@@ -23,6 +24,7 @@ function gameBlock(facts: GameFacts): string {
     `Event: ${game.eventName}, ${game.stage}`,
     `Time control: ${game.timeControl}`,
     `Result: ${resultLine(facts)}`,
+    `Ending: ${endingLine(ending)}`,
     `Opening: ${openingLine(facts.opening, facts.moves)}`,
     `Moves: ${movetext(facts.moves)}`,
   ].join("\n");
@@ -41,6 +43,11 @@ function resultLine(facts: GameFacts): string {
   return `1/2-1/2, a draw ${length}.`;
 }
 
+function endingLine(ending: BoardEnding | undefined): string {
+  if (ending) return `${ending} on the board after the last move.`;
+  return "not shown on the board. It was a resignation, a draw by agreement or a loss on time, and the brief does not say which, so do not say how the game ended beyond the result.";
+}
+
 function openingLine(opening: OpeningFacts, moves: string[]): string {
   const name = opening.name ? `${opening.name}${opening.eco ? ` (${opening.eco})` : ""}.` : "Not named.";
   const ply = opening.outOfBookPly;
@@ -52,16 +59,17 @@ function movetext(moves: string[]): string {
   return moves.map((san, index) => (index % 2 === 0 ? moveLabel(index + 1, san) : san)).join(" ");
 }
 
-function sectionBlock(facts: GameFacts, section: SectionFacts, lines: SectionLines, number: number): string {
+function sectionBlock(facts: GameFacts, section: SectionFacts, context: SectionContext, number: number): string {
   const { ply } = section;
   const mover = sideName(ply.mover);
+  const last = ply.ply === facts.moves.length;
   return [
     `Section ${number} (${section.kind}): ${moveLabel(ply.ply, ply.san)} by ${mover} (${playerOf(facts, ply.mover).name}).`,
     `Before the move ${mover} was ${chanceWord(ply.chanceBefore)}. After it ${mover} was ${chanceWord(ply.chanceAfter)}.`,
-    ...materialLine(mover, ply.materialBefore, ply.materialAfter),
-    ...lineText("The engine preferred", lines.best),
-    ...lineText("The engine's line after the move", lines.reply),
-    ...clockLine(mover, ply.clockSeconds),
+    ...materialLine(mover, ply.materialBefore, context.materialSettled),
+    ...lineText("The engine preferred", context.best),
+    ...lineText(last ? "The game ended here, so this engine line was never played" : "The engine's line after the move", context.reply),
+    ...clockLine(mover, section.tags.includes("time-trouble") ? ply.clockSeconds : undefined),
     `Tags: ${section.tags.length ? section.tags.join(", ") : "none"}.`,
   ].join("\n");
 }
@@ -78,10 +86,11 @@ function chanceWord(chance: number): string {
   return config.writer.chanceWords.find((entry) => chance >= entry.from)!.word;
 }
 
-// Told only when one side is ahead in material before or after the move.
+// Told only when one side is ahead in material. The balance after is taken once the captures that followed are
+// over, so an exchange in progress is not told as material won or lost.
 function materialLine(mover: string, before: number, after: number): string[] {
   if (before === 0 && after === 0) return [];
-  return [`Material for ${mover}: ${materialWord(before)} before the move, ${materialWord(after)} after it.`];
+  return [`Material for ${mover}: ${materialWord(before)} before the move, ${materialWord(after)} once the captures that followed were over.`];
 }
 
 function materialWord(points: number): string {
@@ -95,6 +104,7 @@ function lineText(intro: string, line: MoveRef[]): string[] {
   return [`${intro}: ${line.map((ref, index) => (index === 0 || ref.ply % 2 === 1 ? ref.label : ref.san)).join(" ")}`];
 }
 
+// Shown only for time trouble, because a clock anywhere else invites guesses about the players' time.
 function clockLine(mover: string, seconds: number | undefined): string[] {
   if (seconds === undefined) return [];
   return [`${mover}'s clock after the move: ${clockText(seconds)}.`];

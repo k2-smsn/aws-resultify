@@ -1,30 +1,42 @@
 // The brief the model writes from: the facts of the game in plain text, the engine lines of each section, and the
 // moves the text may name.
 import { config } from "../config";
+import { boardEnding } from "../chess/ending";
+import { materialBalance } from "../chess/material";
 import { lineToSan, moveLabel } from "../chess/san";
 import type { GameEvals, PositionEval } from "../engine/types";
 import type { GameFacts, SectionFacts } from "../facts/types";
 import { plainMove } from "./move-mentions";
 import { renderBrief } from "./render-brief";
-import type { AllowedMoves, GameBrief, MoveRef, SectionLines } from "./types";
+import type { AllowedMoves, GameBrief, MoveRef, SectionContext } from "./types";
 
 export function buildBrief(facts: GameFacts, evals: GameEvals): GameBrief {
-  const lines = facts.sections.map((section) => sectionLines(section, evals));
+  const contexts = facts.sections.map((section) => sectionContext(section, facts.moves, evals));
+  const ending = boardEnding(facts.moves);
   return {
     gameId: facts.game.id,
-    text: renderBrief(facts, lines),
+    ending,
+    text: renderBrief(facts, contexts, ending),
     sectionCount: facts.sections.length,
-    allowed: allowedMoves(gameMoves(facts.moves), lines),
+    allowed: allowedMoves(gameMoves(facts.moves), contexts),
   };
 }
 
-// `positions[ply - 1]` is the position the move was played in, `positions[ply]` the position it gave.
-function sectionLines(section: SectionFacts, evals: GameEvals): SectionLines {
-  const { ply } = section.ply;
+// `positions[ply - 1]` is the position the move was played in and `positions[ply]` the position it gave.
+function sectionContext(section: SectionFacts, moves: string[], evals: GameEvals): SectionContext {
+  const { ply, mover } = section.ply;
   return {
     best: showsPreferred(section) ? bestLine(evals.positions[ply - 1], ply) : [],
     reply: bestLine(evals.positions[ply], ply + 1),
+    materialSettled: materialBalance(evals.positions[settledPly(ply, moves)]!.fen, mover === "white" ? "w" : "b"),
   };
+}
+
+// The ply after which the game's next move is no longer a capture. `moves[ply]` is the move after ply `ply`.
+function settledPly(ply: number, moves: string[]): number {
+  let settled = ply;
+  while (moves[settled]?.includes("x")) settled += 1;
+  return settled;
 }
 
 function showsPreferred(section: SectionFacts): boolean {
@@ -45,8 +57,8 @@ function moveRef(ply: number, san: string): MoveRef {
   return { ply, san, label: moveLabel(ply, san) };
 }
 
-function allowedMoves(game: MoveRef[], lines: SectionLines[]): AllowedMoves {
-  const refs = [...game, ...lines.flatMap((line) => [...line.best, ...line.reply])];
+function allowedMoves(game: MoveRef[], contexts: SectionContext[]): AllowedMoves {
+  const refs = [...game, ...contexts.flatMap((context) => [...context.best, ...context.reply])];
   return {
     labels: new Set(refs.map((ref) => moveLabel(ref.ply, plainMove(ref.san)))),
     sans: new Set(refs.map((ref) => plainMove(ref.san))),

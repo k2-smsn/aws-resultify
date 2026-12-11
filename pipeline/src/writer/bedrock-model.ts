@@ -1,8 +1,7 @@
 // The writer's model on Amazon Bedrock, called through the Converse API with structured output, so the answer is
-// JSON that follows `WRITER_SCHEMA`. The SDK's adaptive retry waits and tries again when Bedrock throttles.
+// JSON that follows the schema of the call. The SDK's adaptive retry waits and tries again when Bedrock throttles.
 import { BedrockRuntimeClient, ConverseCommand, type ConverseCommandOutput } from "@aws-sdk/client-bedrock-runtime";
 import { config } from "../config";
-import { WRITER_SCHEMA } from "./response-schema";
 import type { ChatMessage, TextModel } from "./types";
 
 export function createBedrockModel(): TextModel {
@@ -11,15 +10,20 @@ export function createBedrockModel(): TextModel {
     maxAttempts: config.writer.maxAttempts,
     retryMode: "adaptive",
   });
-  return { complete: (system, messages) => converse(client, system, messages) };
+  return { complete: (system, messages, schema) => converse(client, system, messages, schema) };
 }
 
-async function converse(client: BedrockRuntimeClient, system: string, messages: ChatMessage[]): Promise<string> {
-  const output = await client.send(converseCommand(system, messages));
+async function converse(
+  client: BedrockRuntimeClient,
+  system: string,
+  messages: ChatMessage[],
+  schema: object,
+): Promise<string> {
+  const output = await client.send(converseCommand(system, messages, schema));
   return answerText(output);
 }
 
-function converseCommand(system: string, messages: ChatMessage[]): ConverseCommand {
+function converseCommand(system: string, messages: ChatMessage[], schema: object): ConverseCommand {
   return new ConverseCommand({
     modelId: config.writer.modelId,
     system: [{ text: system }],
@@ -28,7 +32,7 @@ function converseCommand(system: string, messages: ChatMessage[]): ConverseComma
     outputConfig: {
       textFormat: {
         type: "json_schema",
-        structure: { jsonSchema: { name: "game_text", schema: JSON.stringify(WRITER_SCHEMA) } },
+        structure: { jsonSchema: { name: "game_text", schema: JSON.stringify(schema) } },
       },
     },
   });

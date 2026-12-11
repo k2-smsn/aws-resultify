@@ -1,4 +1,5 @@
 // Types shared by the writer: the brief the model reads, the text it gives back and the model it talks to.
+import type { BoardEnding } from "../chess/ending";
 
 // The text the model writes for one game. `sections` follows the order of the game's sections.
 export interface WriterText {
@@ -19,12 +20,14 @@ export interface MoveRef {
   label: string;
 }
 
-// The engine lines shown for one section. `best` is the line the engine preferred in the position before the move,
-// empty when the move played was the best or nearly as good. `reply` is the engine's line after the move, empty at
-// the end of the game.
-export interface SectionLines {
+// What the brief adds to one section beyond its facts. `best` is the line the engine preferred in the position before
+// the move, empty when the move played was the best or nearly as good. `reply` is the engine's line after the move,
+// empty in a finished position. `materialSettled` is the mover's material balance once the captures that follow the
+// move in the game are over, because right after a capture the balance is often only halfway through an exchange.
+export interface SectionContext {
   best: MoveRef[];
   reply: MoveRef[];
+  materialSettled: number;
 }
 
 // The moves the text may name: every move of the game and every move of the engine lines in the brief. Labels and
@@ -39,6 +42,8 @@ export interface GameBrief {
   text: string;
   sectionCount: number;
   allowed: AllowedMoves;
+  // How the game ended on the board. Undefined when the board does not show it.
+  ending: BoardEnding | undefined;
 }
 
 export interface ChatMessage {
@@ -46,8 +51,8 @@ export interface ChatMessage {
   text: string;
 }
 
-// A language model that answers a conversation with JSON that follows `WRITER_SCHEMA`. Bedrock in production, a
-// fake in tests.
+// A language model that answers a conversation with JSON that follows the schema it is given. Bedrock in production,
+// a fake in tests.
 export interface TextModel {
-  complete(system: string, messages: ChatMessage[]): Promise<string>;
+  complete(system: string, messages: ChatMessage[], schema: object): Promise<string>;
 }

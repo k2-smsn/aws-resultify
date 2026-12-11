@@ -142,8 +142,9 @@ export const config = {
   // Bedrock writes the verdict, the keywords and each section's title and body from the facts. The validator checks
   // the text, and a draft that breaks a rule is sent back once with its problems listed.
   writer: {
-    // The Australian cross-region inference profile keeps requests inside Australia.
-    modelId: "au.anthropic.claude-haiku-5-5",
+    // The Australian cross-region inference profile keeps requests inside Australia. Claude Haiku 5.5 is the target
+    // model, but Bedrock does not offer it to this account yet, so the writer runs on Claude Haiku 4.5.
+    modelId: "au.anthropic.claude-haiku-4-5-20251001-v1:0",
     maxTokens: 4000,
     // The SDK tries a throttled or failed call this many times in all, waiting longer after each try.
     maxAttempts: 6,

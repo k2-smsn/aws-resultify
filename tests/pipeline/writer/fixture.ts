@@ -45,6 +45,12 @@ export const GOOD_TEXT: WriterText = {
     { title: "The wrong rook move", body: "25.Rd3 let Black trade into a better pawn ending. Trading with 25.Rxd8 first kept the balance." },
     { title: "The only good push", body: "Carlsen found 26...b5. Every other move let White off the hook." },
     { title: "Fixing the pawns", body: "27.c5 locked the queenside on the wrong squares. The engine wanted 27.cxb5 cxb5 instead." },
-    { title: "Out of moves", body: "After 40...g6 White ran out of useful moves. Niemann resigned with his king cut off." },
+    { title: "Out of moves", body: "After 40...g6 White ran out of useful moves. Black's king was too strong." },
   ],
 };
+
+// A draft as the model sends it, with the sections keyed by number.
+export function answerJson(text: WriterText): string {
+  const sections = Object.fromEntries(text.sections.map((section, index) => [`section_${index + 1}`, section]));
+  return JSON.stringify({ ...text, sections });
+}

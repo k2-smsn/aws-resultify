@@ -12,8 +12,12 @@ export function findProblems(text: WriterText, brief: GameBrief): string[] {
     ...sectionCountProblems(text.sections, brief.sectionCount),
     ...text.sections.flatMap((section, index) => sectionProblems(section, index + 1)),
     ...moveProblems(textFields(text), brief.allowed),
+    ...endingProblems(textFields(text), brief),
   ];
 }
+
+// Words that say how a game ended off the board, which the brief never knows.
+const OFF_BOARD_ENDING = /\b(resign\w*|agreed|agreement|flag\w*|on time|timed? out)\b/i;
 
 interface TextField {
   name: string;
@@ -78,6 +82,13 @@ function mentionProblem(field: string, mention: MoveMention, allowed: AllowedMov
   }
   if (mention.label === undefined && allowed.sans.has(mention.san)) return [];
   return [`${field} names ${mention.text}, which is not a move of the game or of an engine line in the brief.`];
+}
+
+function endingProblems(fields: TextField[], brief: GameBrief): string[] {
+  if (brief.ending) return [];
+  return fields
+    .filter((field) => OFF_BOARD_ENDING.test(field.text))
+    .map((field) => `${field.name} says how the game ended ("${field.text.match(OFF_BOARD_ENDING)![0]}"), but the brief does not know whether it was a resignation, an agreed draw or a loss on time. Give only the result.`);
 }
 
 // Moves are taken out first, so the dot of `25.Rd3` does not end a sentence.
