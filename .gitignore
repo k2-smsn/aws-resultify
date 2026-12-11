@@ -8,3 +8,6 @@ local-content/
 next.txt
 PLAN.md
 .claude/
+*.tfvars
+!*.tfvars.example
+*.tfplan
