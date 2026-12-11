@@ -1,18 +1,438 @@
+/* COLOURS
+   Tier colours are used for text and thin edges, so each one keeps at least 4.5 to 1 contrast on its background,
+   in light and in dark mode. */
 :root {
   color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --text: #1b1b1b;
+  --muted: #595959;
+  --line: #dcdcd8;
+  --accent: #1a56a8;
+  --tier-grey: #5c5c5c;
+  --tier-blue: #1a56a8;
+  --tier-green: #1d7034;
+  --tier-gold: #8a5a00;
+  --sq-light: #ebe6d9;
+  --sq-dark: #a3b59b;
+  --sq-marked: rgb(230 200 60 / 55%);
+  --arrow: rgb(20 90 180 / 80%);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141414;
+    --surface: #1f1f1f;
+    --text: #ececec;
+    --muted: #a8a8a8;
+    --line: #353535;
+    --accent: #8ab8ff;
+    --tier-grey: #a8a8a8;
+    --tier-blue: #8ab8ff;
+    --tier-green: #74cf8c;
+    --tier-gold: #f0c24b;
+    --sq-light: #c9c3b4;
+    --sq-dark: #7d9174;
+  }
+}
+
+.tier-grey {
+  --tier: var(--tier-grey);
+}
+.tier-blue {
+  --tier: var(--tier-blue);
+}
+.tier-green {
+  --tier: var(--tier-green);
+}
+.tier-gold {
+  --tier: var(--tier-gold);
 }
 
 body {
   margin: 0;
 }
 
-.placeholder {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+a {
+  color: var(--accent);
 }
 
-.tiers {
-  opacity: 0.7;
+h1,
+h2 {
+  line-height: 1.25;
+}
+
+/* FRAME */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.brand {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tagline {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.page {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+
+.message {
+  max-width: 40rem;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+/* CONTROLS */
+.filters {
+  margin-bottom: 1rem;
+}
+
+.chip {
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--tier-gold);
+  color: var(--tier-gold);
+  font-weight: 600;
+}
+
+.tag {
+  font-size: 0.75rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+}
+
+/* METER
+   Four bars, filled from the left, then the word of the tier. */
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--tier);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.meter-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.bar {
+  width: 4px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.bar:nth-child(1) {
+  height: 6px;
+}
+.bar:nth-child(2) {
+  height: 9px;
+}
+.bar:nth-child(3) {
+  height: 12px;
+}
+.bar:nth-child(4) {
+  height: 15px;
+}
+
+.bar-on {
+  background: var(--tier);
+}
+
+/* PLAYERS */
+.players {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+}
+
+.player-name {
+  font-weight: 400;
+}
+
+strong.player-name {
+  font-weight: 700;
+}
+
+.rating {
+  margin-left: 0.3rem;
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
+.result {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* CARDS
+   One column on a phone, as many as fit on a wide screen. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--tier);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--tier);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.card-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.card-verdict {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.925rem;
+}
+
+.card-date {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* GAME PAGE */
+.game {
+  max-width: 50rem;
+}
+
+.game-header {
+  padding-left: 0.85rem;
+  border-left: 5px solid var(--tier);
+}
+
+.game-header h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.game-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  margin: 0.4rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.verdict {
+  margin: 1.25rem 0 1.5rem;
+  font-size: 1.05rem;
+}
+
+.keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keyword {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--tier);
+  border-radius: 999px;
+  color: var(--tier);
+  font-size: 0.85rem;
+}
+
+.sections {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A section stacks its text over its board on a phone and puts them side by side on a wide screen. */
+.section {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 48rem) {
+  .section {
+    grid-template-columns: 1fr 18rem;
+    align-items: start;
+  }
+}
+
+.section h2 {
+  margin: 0.15rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+
+.section p {
+  margin: 0;
+}
+
+.section-kind {
+  display: flex;
+  gap: 0.6rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.move {
+  color: var(--text);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.game-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+/* BOARD */
+.board {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 1;
+  border-radius: 0.25rem;
+}
+
+.sq-light {
+  fill: var(--sq-light);
+}
+.sq-dark {
+  fill: var(--sq-dark);
+}
+.sq-marked {
+  fill: var(--sq-marked);
+}
+
+.coords text {
+  font-size: 0.2px;
+  fill: rgb(0 0 0 / 55%);
+}
+
+.piece {
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+  font-size: 0.82px;
+  stroke-width: 0.03px;
+  paint-order: stroke;
+}
+
+.piece-white {
+  fill: #ffffff;
+  stroke: #1b1b1b;
+}
+
+.piece-black {
+  fill: #1b1b1b;
+  stroke: #1b1b1b;
+}
+
+.arrow line {
+  stroke: var(--arrow);
+  stroke-width: 0.16;
+  stroke-linecap: round;
+}
+
+.arrow path {
+  fill: var(--arrow);
+}
+
+/* EVENT PAGE */
+.event-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.event-header h1 {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.stage h2 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.1rem;
 }

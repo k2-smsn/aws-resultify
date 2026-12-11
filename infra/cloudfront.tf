@@ -99,6 +99,15 @@ resource "aws_cloudfront_distribution" "site" {
     response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
   }
 
+  # A missing game, event or route answers with the app and status 404, so the reader sees the site's own not found
+  # page. A missing JSON file gets the same answer, which the app reads as a missing file.
+  custom_error_response {
+    error_code            = 404
+    response_code         = 404
+    response_page_path    = "/index.html"
+    error_caching_min_ttl = 10
+  }
+
   restrictions {
     geo_restriction {
       restriction_type = "none"
