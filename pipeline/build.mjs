@@ -1,12 +1,14 @@
 // Bundles each Lambda handler into one ESM file with esbuild, in `dist/{name}/index.mjs`. Terraform zips each folder.
 // The analyser folder also gets the Linux Stockfish binary, from `STOCKFISH_LINUX_PATH` or else from
-// `vendor/stockfish`. The build fails when neither exists, so an analyser without its engine is never shipped.
+// `vendor/stockfish`. The variable may also be set in the root `.env`. The build fails when neither exists, so an
+// analyser without its engine is never shipped.
 import { build } from "esbuild";
 import { copyFileSync, existsSync, readdirSync, rmSync } from "node:fs";
 
 const HANDLERS_DIR = "src/handlers";
 const DIST_DIR = "dist";
 const VENDOR_STOCKFISH = "vendor/stockfish";
+const ENV_FILE = "../.env";
 
 // Some dependencies are CommonJS and call `require`, which an ESM bundle does not have, so the bundle makes one.
 const REQUIRE_BANNER = 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);';
@@ -14,9 +16,14 @@ const REQUIRE_BANNER = 'import { createRequire } from "node:module"; const requi
 await buildAll();
 
 async function buildAll() {
+  loadEnv();
   rmSync(DIST_DIR, { recursive: true, force: true });
   for (const file of listHandlers()) await bundleOne(file);
   addStockfish(findStockfish());
+}
+
+function loadEnv() {
+  if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 }
 
 function listHandlers() {

@@ -47,3 +47,13 @@ output "alerts_topic" {
   description = "SNS topic of the alarms, for a test message with aws sns publish."
   value       = aws_sns_topic.alerts.arn
 }
+
+output "site_deploy_role_arn" {
+  description = "Role the site workflow assumes. Empty until github_repository is set."
+  value       = local.github_enabled ? aws_iam_role.site_deploy[0].arn : ""
+}
+
+output "games_dlq_arn" {
+  description = "Dead-letter queue ARN, the source of a message move back to the games queue."
+  value       = aws_sqs_queue.games_dlq.arn
+}

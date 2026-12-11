@@ -1,3 +1,10 @@
 # Copy to terraform.tfvars, which git ignores, and fill in the address.
 alert_email      = "alerts@example.com"
 budget_limit_usd = "10"
+
+# The repository whose main branch deploys the site, written owner/name. Leave empty until it exists.
+github_repository = ""
+
+# The analyser's CPU must match the Stockfish binary in its zip. New accounts can be held to 3008 MB.
+analyser_architecture = "x86_64"
+analyser_memory_mb    = 6144

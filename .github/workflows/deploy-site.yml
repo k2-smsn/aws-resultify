@@ -1,0 +1,63 @@
+# DEPLOY SITE
+# Builds the site and copies it to the site bucket when a push to main changes the site or the shared types. The
+# job signs in to AWS through the OpenID Connect role, so no AWS key is stored in GitHub. It needs three repository
+# variables: AWS_DEPLOY_ROLE_ARN, SITE_BUCKET and DISTRIBUTION_ID, from the Terraform outputs.
+# Old files under `assets/` are kept, because game and event pages written before a deploy still load them.
+name: deploy-site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "shared/**"
+      - "package-lock.json"
+      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build --workspace site
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-southeast-2
+
+      # Hashed file names change with their content, so browsers may keep them for a year.
+      - name: Upload assets
+        run: >
+          aws s3 sync site/dist/assets "s3://${{ vars.SITE_BUCKET }}/assets"
+          --cache-control "public, max-age=31536000, immutable"
+
+      # The page is checked on every visit, so a deploy shows at once. The publisher also reads it as the template
+      # of game and event pages.
+      - name: Upload page
+        run: >
+          aws s3 cp site/dist/index.html "s3://${{ vars.SITE_BUCKET }}/index.html"
+          --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+
+      - name: Clear the cached page
+        run: >
+          aws cloudfront create-invalidation --distribution-id "${{ vars.DISTRIBUTION_ID }}" --paths "/index.html"

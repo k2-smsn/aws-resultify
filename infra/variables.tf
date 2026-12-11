@@ -25,3 +25,9 @@ variable "analyser_memory_mb" {
   type        = number
   default     = 6144
 }
+
+variable "github_repository" {
+  description = "GitHub repository that deploys the site, written owner/name. Empty makes no deploy role."
+  type        = string
+  default     = ""
+}
