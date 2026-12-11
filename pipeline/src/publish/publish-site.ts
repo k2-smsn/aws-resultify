@@ -4,10 +4,10 @@
 // A game that is not done is skipped, so only checked text is ever listed. With no game given, only the Home index is
 // rebuilt, which also drops the days that fell out of it.
 import type { EventSummary, GameSummary, Index } from "@resultify-aws/shared";
-import { config } from "../config";
 import type { GameRecord, GameTable } from "../storage/game-table";
 import { HTML_TYPE, type DataStore } from "../storage/storage";
-import { buildEvent, buildIndex, recentDays } from "./listings";
+import { buildHomeIndex } from "./home-index";
+import { buildEvent } from "./listings";
 import { eventPage, gamePage } from "./page-head";
 import { pathOf, siteKeys } from "./site-keys";
 import type { PublishDeps, PublishReport } from "./types";
@@ -15,7 +15,7 @@ import type { PublishDeps, PublishReport } from "./types";
 export async function publishSite(gameIds: string[], deps: PublishDeps, now: Date): Promise<PublishReport> {
   const games = doneSummaries(await deps.table.getGames(gameIds));
   const template = await readTemplate(deps.site);
-  const index = buildIndex(await deps.table.listDone(recentDays(now, config.publish.homeDays)), now);
+  const index = await buildHomeIndex(deps.table, now);
   const events = await loadEvents(eventIdsOf(games), deps.table);
   await writeIndex(deps.site, index);
   await writeEvents(deps.site, template, events);

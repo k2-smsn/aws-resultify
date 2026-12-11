@@ -11,6 +11,8 @@
 // `local-content/data/facts/`, and nothing is recorded or published.
 // `--write <id,id>` writes the text again for games already analysed, from their stored facts and evaluations, and
 // publishes them.
+// `--backfill <n>` queues on AWS the newest n elite games of the last `--days` that the table does not have. It needs
+// `GAMES_TABLE`, `GAMES_QUEUE_URL` and AWS credentials, such as `AWS_PROFILE=resultify-aws`.
 import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -22,6 +24,8 @@ import type { PipelineStores } from "./src/analyser/process-game";
 import { writeRun } from "./src/analyser/write-run";
 import { config } from "./src/config";
 import { checkEvals } from "./src/engine/check-evals";
+import { plannerDeps } from "./src/aws/aws-deps";
+import { backfill } from "./src/planner/backfill";
 import { dryRun } from "./src/planner/dry-run";
 import { siteKeys } from "./src/publish/site-keys";
 import { createLocalStore } from "./src/storage/local-store";
@@ -38,15 +42,24 @@ export async function main(args: string[]): Promise<void> {
   loadEnv();
   const options = readOptions(args);
   if (options.dry) return dryRun({ days: options.days, all: options.all }, Date.now());
+  if (options.backfill) return backfillRun(options);
   if (options.evals) return checkEvals({ pgnPath: options.evals, gameNumber: options.game }, createLocalStore(DATA_ROOT));
   if (options.noAi) return factsRun(analyseOptions(options), localStores());
   if (options.write) return writeRun(options.write.split(","), await publishingStores(), createBedrockModel());
   if (options.round || options.pgn) return analyseRun(analyseOptions(options), await publishingStores(), createBedrockModel());
-  throw new Error("Pass --dry, --evals <pgn file>, --round <id>, --pgn <file> or --write <id>.");
+  throw new Error("Pass --dry, --backfill <n>, --evals <pgn file>, --round <id>, --pgn <file> or --write <id>.");
+}
+
+async function backfillRun(options: CliOptions): Promise<void> {
+  const now = Date.now();
+  const window = { since: now - options.days * 86_400_000, until: now };
+  const queued = await backfill(plannerDeps(), window, readPositive("--backfill", options.backfill ?? ""));
+  console.log(queued.length > 0 ? `Queued ${queued.length}: ${queued.join(", ")}` : "No new games to queue.");
 }
 
 interface CliOptions {
   dry: boolean;
+  backfill: string | undefined;
   days: number;
   all: boolean;
   evals: string | undefined;
@@ -88,6 +101,7 @@ function readOptions(args: string[]): CliOptions {
     args,
     options: {
       dry: { type: "boolean", default: false },
+      backfill: { type: "string" },
       days: { type: "string", default: String(config.dryRunDays) },
       all: { type: "boolean", default: false },
       evals: { type: "string" },
@@ -101,6 +115,7 @@ function readOptions(args: string[]): CliOptions {
   });
   return {
     dry: values.dry,
+    backfill: values.backfill,
     days: readPositive("--days", values.days),
     all: values.all,
     evals: values.evals,

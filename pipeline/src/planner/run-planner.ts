@@ -54,7 +54,7 @@ function topGames(candidates: Candidate[]): Candidate[] {
 
 // A game is recorded as queued before its message is sent. When the analyser is quick, its done row then cannot be
 // overwritten by the queued one.
-async function queueAll(candidates: Candidate[], deps: PlannerDeps, now: number): Promise<void> {
+export async function queueAll(candidates: Candidate[], deps: PlannerDeps, now: number): Promise<void> {
   for (const candidate of candidates) {
     await deps.table.queueGame(queuedGameOf(candidate), new Date(now));
     await deps.queue.send(candidate);

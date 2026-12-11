@@ -186,6 +186,9 @@ export const config = {
     siteName: "Resultify",
     // The Home grid lists the done games of this many days, today included. Older games stay on their event page.
     homeDays: 7,
+    // When those days hold fewer games than this, Home is topped up with the newest done games of `homeFillDays`.
+    homeMinGames: 12,
+    homeFillDays: 30,
   },
 
   // The window `--dry` looks back over.

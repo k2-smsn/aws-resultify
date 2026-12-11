@@ -71,27 +71,105 @@ h2 {
   line-height: 1.25;
 }
 
-/* FRAME */
+/* FRAME
+   The header spans the full width and sticks to the top. Its content lines up with the page below it. */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+
+.site-header-inner {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
   max-width: 75rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0.7rem 1rem;
 }
 
 .brand {
-  font-size: 1.35rem;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
   color: var(--text);
   text-decoration: none;
 }
 
+.brand-mark {
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.45rem;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.mark-light {
+  fill: var(--sq-light);
+}
+
+.mark-dark {
+  fill: var(--accent);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand-name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
 .tagline {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
+}
+
+.site-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.nav-link {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.nav-link[aria-current="page"] {
+  color: var(--surface);
+  background: var(--text);
+}
+
+/* On a narrow phone the tagline gives way, so the bar stays one line high. */
+@media (max-width: 30rem) {
+  .tagline {
+    display: none;
+  }
+}
+
+.page-title {
+  margin: 0 0 1rem;
+  font-size: 1.35rem;
 }
 
 .page {
@@ -109,10 +187,6 @@ h2 {
 }
 
 /* CONTROLS */
-.filters {
-  margin-bottom: 1rem;
-}
-
 .chip {
   font: inherit;
   font-size: 0.875rem;
