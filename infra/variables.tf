@@ -5,7 +5,7 @@ variable "budget_limit_usd" {
 }
 
 variable "alert_email" {
-  description = "Email address that receives the budget alerts. Set it in the git-ignored terraform.tfvars."
+  description = "Email address that receives the budget alerts and the alarms. Set it in the git-ignored terraform.tfvars."
   type        = string
 }
 

@@ -20,7 +20,18 @@ async function converse(
   schema: object,
 ): Promise<string> {
   const output = await client.send(converseCommand(system, messages, schema));
+  logUsage(output);
   return answerText(output);
+}
+
+// One log line per call with its tokens, which a CloudWatch Logs Insights query sums to price a run.
+function logUsage(output: ConverseCommandOutput): void {
+  const usage = output.usage;
+  console.log(
+    JSON.stringify({
+      bedrockUsage: { model: config.writer.modelId, input: usage?.inputTokens ?? 0, output: usage?.outputTokens ?? 0 },
+    }),
+  );
 }
 
 function converseCommand(system: string, messages: ChatMessage[], schema: object): ConverseCommand {

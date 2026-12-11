@@ -42,3 +42,8 @@ output "games_dlq_url" {
   description = "Dead-letter queue of games that failed twice."
   value       = aws_sqs_queue.games_dlq.url
 }
+
+output "alerts_topic" {
+  description = "SNS topic of the alarms, for a test message with aws sns publish."
+  value       = aws_sns_topic.alerts.arn
+}
