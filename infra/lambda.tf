@@ -37,11 +37,14 @@ resource "aws_s3_object" "analyser_code" {
   source      = data.archive_file.analyser.output_path
   source_hash = data.archive_file.analyser.output_base64sha256
 
-  # The analyser cannot work without its engine, so a zip without the binary is never uploaded.
+  # The analyser cannot work without its engine, so a zip without the whole Stockfish bundle is never uploaded.
   lifecycle {
     precondition {
-      condition     = fileexists("${local.dist}/analyser/stockfish")
-      error_message = "pipeline/dist/analyser has no stockfish binary. Run npm run build:lambdas with STOCKFISH_LINUX_PATH set."
+      condition = alltrue([
+        for name in ["stockfish", "ld-linux-x86-64.so.2", "libc.so.6", "libm.so.6"] :
+        fileexists("${local.dist}/analyser/stockfish/${name}")
+      ])
+      error_message = "pipeline/dist/analyser/stockfish is incomplete. Run npm run build:lambdas with STOCKFISH_LINUX_DIR set."
     }
   }
 }

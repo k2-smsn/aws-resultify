@@ -26,9 +26,12 @@ export interface GameEvals {
   positions: PositionEval[];
 }
 
+// How the engine process is started: the program to run and its arguments.
+export type EngineLaunch = Pick<EngineSettings, "path" | "args">;
+
 export interface EngineSettings {
   path: string;
-  // Arguments for the engine binary. Stockfish needs none.
+  // Arguments for the program at `path`. Stockfish itself needs none, but a loader that starts it does.
   args: string[];
   threads: number;
   hashMb: number;

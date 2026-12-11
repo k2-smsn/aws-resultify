@@ -84,11 +84,17 @@ After the first apply, confirm the two emails AWS sends: the budget notice and t
 npm run build:lambdas --workspace pipeline
 ```
 
-This bundles each handler into `pipeline/dist/{name}`. The analyser also needs the Linux Stockfish binary: set
-`STOCKFISH_LINUX_PATH` (in the shell or `.env`), or put the binary at `pipeline/vendor/stockfish`. The build stops
-with a message when it is missing, and so does `terraform plan`. The binary must match `analyser_architecture`
-(`x86_64` by default) and run on Amazon Linux 2023, so a statically linked build is the safe choice. A
-`terraform apply` after a build ships the new code.
+This bundles each handler into `pipeline/dist/{name}`. The analyser also needs a Linux Stockfish bundle, a folder
+with four files. Set `STOCKFISH_LINUX_DIR` to it (in the shell or `.env`), or fill `pipeline/vendor/stockfish-linux`.
+The build stops with a message when a file is missing, and so does `terraform plan`.
+
+1. `stockfish`: the official `stockfish-linux-x86-64-universal` binary from the Stockfish releases. It must match
+   `analyser_architecture` (`x86_64` by default).
+2. `ld-linux-x86-64.so.2`, `libc.so.6` and `libm.so.6`: from `lib/x86_64-linux-gnu` in Ubuntu 22.04's `libc6`
+   package (glibc 2.35). The official binary needs glibc 2.35 and the Lambda runtime, Amazon Linux 2023, has 2.34,
+   so the analyser starts Stockfish through this loader and these libraries instead of the system ones.
+
+A `terraform apply` after a build ships the new code.
 
 ### Site
 
