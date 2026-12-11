@@ -11,6 +11,18 @@ import { judgeTour } from "../planner/judge-tours";
 import type { Candidate, JudgedTour } from "../planner/types";
 import { rankGames } from "../rank/rank-games";
 
+export interface CandidateOptions {
+  round: string | undefined;
+  pgn: string | undefined;
+  gameNumber: number;
+}
+
+export function chooseCandidates(options: CandidateOptions): Promise<Candidate[]> {
+  if (options.round) return roundCandidates(options.round);
+  if (options.pgn) return fileCandidates(options.pgn, options.gameNumber);
+  throw new Error("Pass --round <id> or --pgn <file>.");
+}
+
 export async function roundCandidates(roundId: string): Promise<Candidate[]> {
   const detail = await getRound(roundId);
   const tour = requireElite(judgeTour(detail.tour));

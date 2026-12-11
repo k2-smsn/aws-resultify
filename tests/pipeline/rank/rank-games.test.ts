@@ -39,6 +39,7 @@ function candidate(gameId: string, eventWeight: number, roundName: string, ratin
     gameId,
     tourId: "t",
     tourName: "Tour",
+    tourUrl: "",
     roundId: "r",
     roundName,
     date: "2026-12-01",

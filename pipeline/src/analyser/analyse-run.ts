@@ -1,34 +1,51 @@
-// The local analysis run: analyses the games of one round or one PGN file, writes the game files and prints each
-// game's facts and text, so both can be checked by eye. Without a model it stops at the facts.
+// The local analysis run with text: analyses the new games of one round or one PGN file, records each in the table,
+// prints its facts and text, then publishes them into `local-content/site/` as the publisher would. A game the table
+// already has is skipped unless `again` is set. A game that fails is recorded and the run goes on with the next one.
 import { engineSettings } from "../engine/settings";
+import { newCandidates, queuedGameOf } from "../planner/new-candidates";
 import type { Candidate } from "../planner/types";
 import type { TextModel } from "../writer/types";
-import { analyseGame, type AnalyserStores } from "./analyse-game";
-import { fileCandidates, roundCandidates } from "./local-candidates";
+import { chooseCandidates, type CandidateOptions } from "./local-candidates";
 import { printGame } from "./print-game";
+import { processGame, type PipelineStores } from "./process-game";
+import { publishLocal } from "./publish-local";
 
-export interface AnalyseRunOptions {
-  round: string | undefined;
-  pgn: string | undefined;
-  gameNumber: number;
+export interface AnalyseRunOptions extends CandidateOptions {
+  again: boolean;
 }
 
-export async function analyseRun(options: AnalyseRunOptions, stores: AnalyserStores, model: TextModel | undefined): Promise<void> {
-  const candidates = await chooseCandidates(options);
-  console.log(`${candidates.length} games to analyse${model ? "" : ", facts only"}.`);
-  for (const candidate of candidates) await analyseOne(candidate, stores, model);
+export async function analyseRun(options: AnalyseRunOptions, stores: PipelineStores, model: TextModel): Promise<void> {
+  const found = await chooseCandidates(options);
+  const candidates = await skipStored(found, stores, options.again);
+  console.log(`${candidates.length} games to analyse, ${found.length - candidates.length} already stored.`);
+  const doneIds = await analyseEach(candidates, stores, model);
+  await publishLocal(doneIds, stores);
 }
 
-function chooseCandidates(options: AnalyseRunOptions): Promise<Candidate[]> {
-  if (options.round) return roundCandidates(options.round);
-  if (options.pgn) return fileCandidates(options.pgn, options.gameNumber);
-  throw new Error("Pass --round <id> or --pgn <file>.");
+function skipStored(candidates: Candidate[], stores: PipelineStores, again: boolean): Promise<Candidate[]> {
+  return again ? Promise.resolve(candidates) : newCandidates(candidates, stores.table);
 }
 
-async function analyseOne(candidate: Candidate, stores: AnalyserStores, model: TextModel | undefined): Promise<void> {
+async function analyseEach(candidates: Candidate[], stores: PipelineStores, model: TextModel): Promise<string[]> {
+  const doneIds: string[] = [];
+  for (const candidate of candidates) {
+    if (await analyseOne(candidate, stores, model)) doneIds.push(candidate.gameId);
+  }
+  return doneIds;
+}
+
+// True when the game is done.
+async function analyseOne(candidate: Candidate, stores: PipelineStores, model: TextModel): Promise<boolean> {
   console.log(`\nAnalysing ${candidate.white.name} - ${candidate.black.name} (${candidate.gameId}).`);
   const started = Date.now();
-  const { facts, game } = await analyseGame(candidate, engineSettings(), stores, model);
-  console.log(`Done in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
-  printGame(facts, game);
+  await stores.table.queueGame(queuedGameOf(candidate), new Date());
+  try {
+    const { facts, game } = await processGame(candidate, engineSettings(), stores, model);
+    console.log(`Done in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
+    printGame(facts, game);
+    return true;
+  } catch (error) {
+    console.log(`Failed and recorded: ${error instanceof Error ? error.message : String(error)}`);
+    return false;
+  }
 }

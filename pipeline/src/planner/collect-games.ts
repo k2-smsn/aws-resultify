@@ -74,6 +74,7 @@ function toCandidate(headers: Headers, pgn: string, tour: JudgedTour, round: Lic
     gameId: lastPathPart(lichessUrl),
     tourId: tour.id,
     tourName: tour.name,
+    tourUrl: tour.url,
     roundId: round.id,
     roundName: round.name,
     date: gameDate(round, headers),

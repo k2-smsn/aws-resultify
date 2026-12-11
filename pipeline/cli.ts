@@ -4,31 +4,44 @@
 // `--evals <pgn file>` evaluates one game of the file with Stockfish and prints the result. `--game <n>` picks the
 // game, the first by default. Evaluations are cached under `local-content/data/evals/`.
 // `--round <id>` analyses the top games of one round of an elite event and has Bedrock write their text, and
-// `--pgn <file>` does the same for one game of a PGN file, picked with `--game <n>`. With `--no-ai` both stop at
-// the facts. The facts go to `local-content/data/facts/` and the game files to `local-content/content/games/`.
-// `--write <id,id>` writes the text again for games already analysed, from their stored facts and evaluations.
+// `--pgn <file>` does the same for one game of a PGN file, picked with `--game <n>`. Games already in the table are
+// skipped unless `--again` is passed. Each game is recorded in `local-content/table.json`, and the done games are
+// published into `local-content/site/`: the game files, `content/index.json`, the event listings and the game and
+// event pages, built on a copy of `site/index.html`. With `--no-ai` both stop at the facts, which go to
+// `local-content/data/facts/`, and nothing is recorded or published.
+// `--write <id,id>` writes the text again for games already analysed, from their stored facts and evaluations, and
+// publishes them.
 import { existsSync } from "node:fs";
+import { copyFile, mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { analyseRun } from "./src/analyser/analyse-run";
+import { factsRun } from "./src/analyser/facts-run";
+import type { PipelineStores } from "./src/analyser/process-game";
 import { writeRun } from "./src/analyser/write-run";
 import { config } from "./src/config";
 import { checkEvals } from "./src/engine/check-evals";
 import { dryRun } from "./src/planner/dry-run";
+import { siteKeys } from "./src/publish/site-keys";
 import { createLocalStore } from "./src/storage/local-store";
+import { createLocalTable } from "./src/storage/local-table";
 import { createBedrockModel } from "./src/writer/bedrock-model";
 
 const ENV_FILE = fileURLToPath(new URL("../.env", import.meta.url));
 const DATA_ROOT = fileURLToPath(new URL("../local-content/data", import.meta.url));
-const CONTENT_ROOT = fileURLToPath(new URL("../local-content/content", import.meta.url));
+const SITE_ROOT = fileURLToPath(new URL("../local-content/site", import.meta.url));
+const TABLE_FILE = fileURLToPath(new URL("../local-content/table.json", import.meta.url));
+const SITE_TEMPLATE = fileURLToPath(new URL("../site/index.html", import.meta.url));
 
 export async function main(args: string[]): Promise<void> {
   loadEnv();
   const options = readOptions(args);
   if (options.dry) return dryRun({ days: options.days, all: options.all }, Date.now());
   if (options.evals) return checkEvals({ pgnPath: options.evals, gameNumber: options.game }, createLocalStore(DATA_ROOT));
-  if (options.write) return writeRun(options.write.split(","), localStores(), createBedrockModel());
-  if (options.round || options.pgn) return analyseRun(analyseOptions(options), localStores(), modelFor(options));
+  if (options.noAi) return factsRun(analyseOptions(options), localStores());
+  if (options.write) return writeRun(options.write.split(","), await publishingStores(), createBedrockModel());
+  if (options.round || options.pgn) return analyseRun(analyseOptions(options), await publishingStores(), createBedrockModel());
   throw new Error("Pass --dry, --evals <pgn file>, --round <id>, --pgn <file> or --write <id>.");
 }
 
@@ -39,6 +52,7 @@ interface CliOptions {
   evals: string | undefined;
   game: number;
   noAi: boolean;
+  again: boolean;
   write: string | undefined;
   round: string | undefined;
   pgn: string | undefined;
@@ -49,15 +63,24 @@ function loadEnv(): void {
 }
 
 function localStores() {
-  return { data: createLocalStore(DATA_ROOT), content: createLocalStore(CONTENT_ROOT) };
+  return { data: createLocalStore(DATA_ROOT), site: createLocalStore(SITE_ROOT) };
+}
+
+// The stores of a run that publishes, with the page template copied fresh from the site, so a change to
+// `site/index.html` shows on the next run.
+async function publishingStores(): Promise<PipelineStores> {
+  await copyTemplate();
+  return { ...localStores(), table: createLocalTable(TABLE_FILE) };
+}
+
+async function copyTemplate(): Promise<void> {
+  const target = `${SITE_ROOT}/${siteKeys.template}`;
+  await mkdir(dirname(target), { recursive: true });
+  await copyFile(SITE_TEMPLATE, target);
 }
 
 function analyseOptions(options: CliOptions) {
-  return { round: options.round, pgn: options.pgn, gameNumber: options.game };
-}
-
-function modelFor(options: CliOptions) {
-  return options.noAi ? undefined : createBedrockModel();
+  return { round: options.round, pgn: options.pgn, gameNumber: options.game, again: options.again };
 }
 
 function readOptions(args: string[]): CliOptions {
@@ -70,6 +93,7 @@ function readOptions(args: string[]): CliOptions {
       evals: { type: "string" },
       game: { type: "string", default: "1" },
       "no-ai": { type: "boolean", default: false },
+      again: { type: "boolean", default: false },
       write: { type: "string" },
       round: { type: "string" },
       pgn: { type: "string" },
@@ -82,6 +106,7 @@ function readOptions(args: string[]): CliOptions {
     evals: values.evals,
     game: readPositive("--game", values.game),
     noAi: values["no-ai"],
+    again: values.again,
     write: values.write,
     round: values.round,
     pgn: values.pgn,

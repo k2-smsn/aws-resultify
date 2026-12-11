@@ -171,6 +171,15 @@ export const config = {
     titleWords: 8,
   },
 
+  // PUBLISHER
+  // The publisher rebuilds the listings from the table and writes a page for each game and event, with its own head,
+  // so a shared link shows the game and not the bare site.
+  publish: {
+    siteName: "Resultify",
+    // The Home grid lists the done games of this many days, today included. Older games stay on their event page.
+    homeDays: 7,
+  },
+
   // The window `--dry` looks back over.
   dryRunDays: 28,
 } as const;

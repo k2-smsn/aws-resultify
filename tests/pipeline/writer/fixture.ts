@@ -16,6 +16,7 @@ const CANDIDATE: Candidate = {
   gameId: "nTursEhj",
   tourId: "tour",
   tourName: "London Chess Classic 2026: Super Rapidplay",
+  tourUrl: "https://lichess.org/broadcast/london-chess-classic-2026--super-rapidplay/round-10/TaN5qxYY",
   roundId: "TaN5qxYY",
   roundName: "Round 10",
   date: "2026-11-19",

@@ -24,6 +24,8 @@ export interface Candidate {
   gameId: string;
   tourId: string;
   tourName: string;
+  // The event page on Lichess. Empty when unknown.
+  tourUrl: string;
   roundId: string;
   roundName: string;
   date: string;

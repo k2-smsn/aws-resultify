@@ -1,12 +1,14 @@
-// The local `DataStore`: each key is a JSON file under one root folder.
+// The local `DataStore`: each key is a file under one root folder.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { DataStore } from "./storage";
 
 export function createLocalStore(root: string): DataStore {
   return {
-    readJson: async (key) => readJsonFile(pathOf(root, key)),
-    writeJson: async (key, value) => writeJsonFile(pathOf(root, key), value),
+    readJson: async (key) => parseJson(await readTextFile(pathOf(root, key))),
+    writeJson: async (key, value) => writeTextFile(pathOf(root, key), JSON.stringify(value)),
+    readText: async (key) => readTextFile(pathOf(root, key)),
+    writeText: async (key, text) => writeTextFile(pathOf(root, key), text),
   };
 }
 
@@ -15,14 +17,17 @@ function pathOf(root: string, key: string): string {
   return join(root, ...key.split("/"));
 }
 
-async function readJsonFile<T>(path: string): Promise<T | undefined> {
-  const text = await readFile(path, "utf8").catch(missingAsUndefined);
+function parseJson<T>(text: string | undefined): T | undefined {
   return text === undefined ? undefined : (JSON.parse(text) as T);
 }
 
-async function writeJsonFile(path: string, value: unknown): Promise<void> {
+async function readTextFile(path: string): Promise<string | undefined> {
+  return readFile(path, "utf8").catch(missingAsUndefined);
+}
+
+async function writeTextFile(path: string, text: string): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, JSON.stringify(value), "utf8");
+  await writeFile(path, text, "utf8");
 }
 
 function missingAsUndefined(error: unknown): undefined {
