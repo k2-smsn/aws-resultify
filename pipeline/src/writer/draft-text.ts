@@ -19,6 +19,7 @@ export async function draftText(brief: GameBrief, model: TextModel): Promise<Wri
   const firstMessages = openingMessages(brief);
   const first = await attempt(model, firstMessages, brief);
   if (first.text) return first.text;
+  logRetry(brief.gameId, first.problems);
   const second = await attempt(model, retryMessages(firstMessages, first), brief);
   if (second.text) return second.text;
   throw new WriterError(brief.gameId, second.problems);
@@ -43,6 +44,11 @@ function reviewDraft(raw: string, brief: GameBrief): string[] {
   } catch (error) {
     return [`The answer is not valid JSON of the required shape: ${(error as Error).message}`];
   }
+}
+
+// One JSON line per retry, so the rules the model breaks most can be counted in the logs.
+function logRetry(gameId: string, problems: string[]): void {
+  console.log(JSON.stringify({ writerRetry: { gameId, problems } }));
 }
 
 function openingMessages(brief: GameBrief): ChatMessage[] {

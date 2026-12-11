@@ -12,12 +12,20 @@ export function findProblems(text: WriterText, brief: GameBrief): string[] {
     ...sectionCountProblems(text.sections, brief.sectionCount),
     ...text.sections.flatMap((section, index) => sectionProblems(section, index + 1)),
     ...moveProblems(textFields(text), brief.allowed),
+    ...engineMoveProblems(textFields(text), brief.allowed),
     ...endingProblems(textFields(text), brief),
   ];
 }
 
-// Words that say how a game ended off the board, which the brief never knows.
-const OFF_BOARD_ENDING = /\b(resign\w*|agreed|agreement|flag\w*|on time|timed? out)\b/i;
+// Words that say how a game ended off the board, which the brief never knows. A bare "on time" is allowed, because
+// a player short on time or low on time is a fact of the clock, not an ending.
+const OFF_BOARD_ENDING =
+  /\b(resign\w*|agreed|agreement|flag\w*|(?:lost|lose|loses|losing|won|win|wins|winning) on time|timed? out)\b/i;
+
+// Words that mark a sentence as being about what could have happened rather than what did. A move that is only in an
+// engine line may be named only in such a sentence.
+const HYPOTHETICAL =
+  /\b(engines?|prefer\w*|could|would|might|should|instead|better|best|threat\w*|lines?|ideas?|possib\w*|if|miss\w*|alternatives?|options?|recommend\w*|suggest\w*|plan\w*|intend\w*|aim\w*|wanted|needed|try|tried|avoid\w*|allow\w*|prevent\w*|stop\w*)\b/i;
 
 interface TextField {
   name: string;
@@ -82,6 +90,30 @@ function mentionProblem(field: string, mention: MoveMention, allowed: AllowedMov
   }
   if (mention.label === undefined && allowed.sans.has(mention.san)) return [];
   return [`${field} names ${mention.text}, which is not a move of the game or of an engine line in the brief.`];
+}
+
+// A sentence that names an engine move as if it was played, such as "Black gave check with `49...Qe4+`" when the game
+// went `49...d2`, misleads the reader even though the move is in the brief.
+function engineMoveProblems(fields: TextField[], allowed: AllowedMoves): string[] {
+  return fields.flatMap((field) =>
+    sentencesOf(field.text).flatMap((sentence) => sentenceEngineProblems(field.name, sentence, allowed)),
+  );
+}
+
+// A move such as `25.Rd3` has no space after its dot, so splitting at a dot followed by a space keeps it whole.
+function sentencesOf(text: string): string[] {
+  return text.split(/(?<=[.!?])\s+/);
+}
+
+function sentenceEngineProblems(field: string, sentence: string, allowed: AllowedMoves): string[] {
+  if (HYPOTHETICAL.test(sentence)) return [];
+  return findMoveMentions(sentence)
+    .filter((mention) => isEngineOnly(mention, allowed))
+    .map((mention) => `${field} tells ${mention.text} as if it was played, but it is only in an engine line. Say it is what the engine preferred, a threat or an option.`);
+}
+
+function isEngineOnly(mention: MoveMention, allowed: AllowedMoves): boolean {
+  return mention.label !== undefined && allowed.labels.has(mention.label) && !allowed.played.has(mention.label);
 }
 
 function endingProblems(fields: TextField[], brief: GameBrief): string[] {

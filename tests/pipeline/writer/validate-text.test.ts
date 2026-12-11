@@ -57,3 +57,36 @@ describe("findProblems on the ending", () => {
     ]);
   });
 });
+
+describe("findProblems on engine moves", () => {
+  it("knows which moves were played", () => {
+    expect(BRIEF.allowed.played.has("25.Rd3")).toBe(true);
+    expect(BRIEF.allowed.played.has("25.Rxd8")).toBe(false);
+  });
+
+  it("flags an engine move told as if it was played", () => {
+    const text = withBody(1, "25.Rd3 let Black into a better ending. Then 25.Rxd8 traded the rooks.");
+    expect(findProblems(text, BRIEF)).toEqual([
+      "Section 2 body tells 25.Rxd8 as if it was played, but it is only in an engine line. Say it is what the engine preferred, a threat or an option.",
+    ]);
+  });
+
+  it("passes an engine move told as an option", () => {
+    const text = withBody(1, "25.Rd3 let Black into a better ending. The engine preferred 25.Rxd8.");
+    expect(findProblems(text, BRIEF)).toEqual([]);
+  });
+});
+
+describe("findProblems on the clock", () => {
+  it("passes a player short on time", () => {
+    const text = withBody(4, "After 40...g6 White was short on time. Black's king walked in.");
+    expect(findProblems(text, BRIEF)).toEqual([]);
+  });
+
+  it("flags a loss on time", () => {
+    const text = withBody(4, "After 40...g6 White ran out of useful moves. Niemann lost on time.");
+    expect(findProblems(text, BRIEF)).toEqual([
+      'Section 5 body says how the game ended ("lost on time"), but the brief does not know whether it was a resignation, an agreed draw or a loss on time. Give only the result.',
+    ]);
+  });
+});

@@ -31,10 +31,12 @@ export interface SectionContext {
 }
 
 // The moves the text may name: every move of the game and every move of the engine lines in the brief. Labels and
-// moves are kept without check signs, so `Rxd3` and `Rxd3+` count as the same move.
+// moves are kept without check signs, so `Rxd3` and `Rxd3+` count as the same move. `played` holds the labels of
+// the game's own moves, so a move that is only in an engine line can be told apart.
 export interface AllowedMoves {
   labels: Set<string>;
   sans: Set<string>;
+  played: Set<string>;
 }
 
 export interface GameBrief {

@@ -62,5 +62,6 @@ function allowedMoves(game: MoveRef[], contexts: SectionContext[]): AllowedMoves
   return {
     labels: new Set(refs.map((ref) => moveLabel(ref.ply, plainMove(ref.san)))),
     sans: new Set(refs.map((ref) => plainMove(ref.san))),
+    played: new Set(game.map((ref) => moveLabel(ref.ply, plainMove(ref.san)))),
   };
 }

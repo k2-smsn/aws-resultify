@@ -160,12 +160,20 @@ filter @type = "REPORT"
         sum(@billedDuration) / 1000 * 6 as gbSeconds, max(@maxMemoryUsed) / 1000000 as maxMemoryMb
 ```
 
-`gbSeconds` assumes the default 6 GB of memory. The Bedrock tokens, which the writer logs once per call:
+`gbSeconds` assumes 6 GB of memory: use the `analyser_memory_mb` in use, such as 3 on an account capped at 3008 MB. The Bedrock tokens, which the writer logs once per call:
 
 ```
 filter @message like /bedrockUsage/
 | parse @message /"input":(?<inputTokens>\d+),"output":(?<outputTokens>\d+)/
 | stats count() as calls, sum(inputTokens) as input, sum(outputTokens) as output
+```
+
+The drafts the validator sent back, with the rules they broke:
+
+```
+filter @message like /writerRetry/
+| fields @timestamp, @message
+| sort @timestamp desc
 ```
 
 Multiply by the current Lambda and Bedrock prices for the region. An AWS Budget on the whole account emails at 80
