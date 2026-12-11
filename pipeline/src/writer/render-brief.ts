@@ -55,8 +55,9 @@ function openingLine(opening: OpeningFacts, moves: string[]): string {
   return `${name}${novelty}`;
 }
 
+// Every move is numbered, for the same reason as in `lineText`.
 function movetext(moves: string[]): string {
-  return moves.map((san, index) => (index % 2 === 0 ? moveLabel(index + 1, san) : san)).join(" ");
+  return moves.map((san, index) => moveLabel(index + 1, san)).join(" ");
 }
 
 function sectionBlock(facts: GameFacts, section: SectionFacts, context: SectionContext, number: number): string {
@@ -99,9 +100,11 @@ function materialWord(points: number): string {
   return `${amount} ${amount === 1 ? "point" : "points"} ${points > 0 ? "up" : "down"}`;
 }
 
+// Every move carries its own number, Black's too, such as `63...Qb2+ 64.Kf1 64...h3`. In the usual shorthand a Black
+// move after a White one has no number, and the model then guesses it and often guesses wrong.
 function lineText(intro: string, line: MoveRef[]): string[] {
   if (line.length === 0) return [];
-  return [`${intro}: ${line.map((ref, index) => (index === 0 || ref.ply % 2 === 1 ? ref.label : ref.san)).join(" ")}`];
+  return [`${intro}: ${line.map((ref) => ref.label).join(" ")}`];
 }
 
 // Shown only for time trouble, because a clock anywhere else invites guesses about the players' time.
