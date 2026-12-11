@@ -27,3 +27,18 @@ output "games_stream_arn" {
   description = "Stream of the games table, which feeds the publisher."
   value       = aws_dynamodb_table.games.stream_arn
 }
+
+output "planner_function" {
+  description = "Planner function name, for a run by hand with aws lambda invoke."
+  value       = aws_lambda_function.planner.function_name
+}
+
+output "games_queue_url" {
+  description = "Queue of games waiting for the analyser."
+  value       = aws_sqs_queue.games.url
+}
+
+output "games_dlq_url" {
+  description = "Dead-letter queue of games that failed twice."
+  value       = aws_sqs_queue.games_dlq.url
+}

@@ -11,3 +11,5 @@ PLAN.md
 *.tfvars
 !*.tfvars.example
 *.tfplan
+pipeline/vendor/
+infra/.build/

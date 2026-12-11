@@ -12,11 +12,14 @@
     "@aws-sdk/client-cloudfront": "^3.1189.0",
     "@aws-sdk/client-dynamodb": "^3.1189.0",
     "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/client-sqs": "^3.1189.0",
+    "@aws-sdk/client-ssm": "^3.1189.0",
     "@aws-sdk/lib-dynamodb": "^3.1189.0",
     "@resultify-aws/shared": "*",
     "chess.js": "^1.4.0"
   },
   "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15"
   }

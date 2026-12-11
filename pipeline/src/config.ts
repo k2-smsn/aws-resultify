@@ -19,6 +19,14 @@ export const config = {
     maxTopPages: 5,
   },
 
+  // PLANNER
+  // The planner reads the rounds finished since its last complete run. The first run looks back
+  // `firstLookBackHours`, and no run looks back more than `maxLookBackHours`, because only fresh games are news.
+  planner: {
+    firstLookBackHours: 24,
+    maxLookBackHours: 72,
+  },
+
   // ELITE FILTER
   // Only the events on the allow list in `elite/lists.ts` are in.
   elite: {

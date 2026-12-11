@@ -8,3 +8,20 @@ variable "alert_email" {
   description = "Email address that receives the budget alerts. Set it in the git-ignored terraform.tfvars."
   type        = string
 }
+
+variable "analyser_architecture" {
+  description = "CPU architecture of the analyser, which must match the Stockfish binary in its zip: x86_64 or arm64."
+  type        = string
+  default     = "x86_64"
+
+  validation {
+    condition     = contains(["x86_64", "arm64"], var.analyser_architecture)
+    error_message = "The analyser architecture is x86_64 or arm64."
+  }
+}
+
+variable "analyser_memory_mb" {
+  description = "Memory of the analyser in MB. Lambda gives one core for about every 1769 MB, and Stockfish runs four threads."
+  type        = number
+  default     = 6144
+}
