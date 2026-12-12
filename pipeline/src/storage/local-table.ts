@@ -18,6 +18,7 @@ export function createLocalTable(path: string): GameTable {
     markFailed: (game, error, now) => change((file) => withGame(file, failedRow(game, error, now))),
     listDone: async (days) => doneGames(await readTable(path)).filter((row) => days.includes(row.date)),
     listEvent: async (eventId) => doneGames(await readTable(path)).filter((row) => row.eventId === eventId),
+    listAllDone: async () => doneGames(await readTable(path)),
     readLastRunAt: async () => (await readTable(path)).lastRunAt,
     writeLastRunAt: (at) => change((file) => ({ ...file, lastRunAt: at })),
   };

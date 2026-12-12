@@ -2,7 +2,8 @@
 # Builds the site and copies it to the site bucket when a push to main changes the site or the shared types. The
 # job signs in to AWS through the OpenID Connect role, so no AWS key is stored in GitHub. It needs three repository
 # variables: AWS_DEPLOY_ROLE_ARN, SITE_BUCKET and DISTRIBUTION_ID, from the Terraform outputs.
-# Old files under `assets/` are kept, because game and event pages written before a deploy still load them.
+# Old files under `assets/` are kept, because a page opened before a deploy may still ask for them. After the upload
+# the publisher rewrites every game and event page, which are copies of `index.html`, so they load the new build.
 name: deploy-site
 
 on:
@@ -18,6 +19,9 @@ on:
 permissions:
   id-token: write
   contents: read
+
+env:
+  PUBLISHER_FUNCTION: resultify-aws-publisher
 
 concurrency:
   group: deploy-site
@@ -61,3 +65,13 @@ jobs:
       - name: Clear the cached page
         run: >
           aws cloudfront create-invalidation --distribution-id "${{ vars.DISTRIBUTION_ID }}" --paths "/index.html"
+
+      # The call waits for the publisher, which may run for 120 seconds. A failed run still answers, so its
+      # FunctionError fails the job.
+      - name: Rewrite the published pages
+        run: |
+          failed=$(aws lambda invoke --function-name "$PUBLISHER_FUNCTION" --cli-read-timeout 150 \
+            --cli-binary-format raw-in-base64-out \
+            --payload '{"republishAll":true}' --query FunctionError --output text republish.json)
+          cat republish.json
+          if [ "$failed" != "None" ]; then exit 1; fi

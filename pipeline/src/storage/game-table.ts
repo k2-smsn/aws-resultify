@@ -34,6 +34,8 @@ export interface GameTable {
   listDone(days: string[]): Promise<GameRecord[]>;
   // The done games of one event.
   listEvent(eventId: string): Promise<GameRecord[]>;
+  // Every done game, in any order, to rebuild every page after a site deploy.
+  listAllDone(): Promise<GameRecord[]>;
   // Unix milliseconds of the last complete planner run. Undefined before the first one.
   readLastRunAt(): Promise<number | undefined>;
   writeLastRunAt(at: number): Promise<void>;

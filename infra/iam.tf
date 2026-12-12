@@ -111,7 +111,7 @@ resource "aws_iam_role_policy" "analyser" {
 
 # PUBLISHER
 # Reads the table stream and the done games, reads the page template, writes listings and pages, and invalidates the
-# changed listings.
+# changed listings. After a site deploy it scans the done games index to rewrite every page.
 data "aws_iam_policy_document" "publisher" {
   statement {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
@@ -124,6 +124,10 @@ data "aws_iam_policy_document" "publisher" {
   statement {
     actions   = ["dynamodb:BatchGetItem", "dynamodb:Query"]
     resources = [aws_dynamodb_table.games.arn, "${aws_dynamodb_table.games.arn}/index/*"]
+  }
+  statement {
+    actions   = ["dynamodb:Scan"]
+    resources = ["${aws_dynamodb_table.games.arn}/index/byEvent"]
   }
   statement {
     actions   = ["s3:GetObject"]

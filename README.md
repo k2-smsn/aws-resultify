@@ -19,6 +19,39 @@ EventBridge Scheduler (hourly)
   -> S3 site bucket <- CloudFront <- browser
 ```
 
+In plain words, the pipeline works like a small newsroom that prints finished pages:
+
+1. **The planner finds new games.** Every hour EventBridge Scheduler starts the planner. It asks Lichess which rounds
+   of the allowed events finished since the last run, keeps the games with a 2500 average rating or more, records
+   each new one in the DynamoDB table as `queued` and puts it on the SQS queue.
+2. **The analyser writes the article.** It takes one game off the queue, runs Stockfish over every position, turns
+   the evaluations into facts and a rating from Skip to Must read, and has Claude on Bedrock write the text, which
+   the validator checks. It saves the game file to the site bucket and marks the row `done`. A game that fails twice
+   goes to the dead-letter queue and raises an email alert.
+3. **The publisher prints it.** The table stream starts the publisher when a row becomes `done`. It rebuilds the
+   Home index and the event listing as JSON from the table, writes the game and event pages from the site template,
+   and clears CloudFront's copies of what changed. It also runs once a day so old days drop off Home.
+4. **The reader gets static files.** CloudFront serves everything from the site bucket. The React app runs in the
+   browser and reads the JSON files. No Lambda runs and no database is read when someone visits: a small CloudFront
+   Function only turns `/game/{id}` into `game/{id}.html`.
+
+Where things live:
+
+| Store | What it holds |
+|---|---|
+| DynamoDB table | Every game and its state (`queued`, `done` or `failed`), and the last planner run. The source of truth. |
+| S3 data bucket | Engine evaluations and facts, so nothing is computed twice, and the Lambda code. |
+| S3 site bucket | The built site, the JSON listings and game files, and the game and event pages. What readers get. |
+
+Listings are rebuilt from the table on every publish, so a missed publish heals on the next one. Readers only ever
+touch cached files, so traffic costs almost nothing and pages stay fast.
+
+Two things change the site, and both deploy on their own:
+
+- **New games:** the pipeline above, every hour, with nobody involved.
+- **New site code** (how the site looks): a push to `main` runs the GitHub workflow, which builds the React app,
+  uploads it and has the publisher rewrite every game and event page on the new build. See [Site](#site).
+
 | Folder | What it holds |
 |---|---|
 | `shared/` | The data contracts the pipeline and the site share (`Game`, `Section`, `EventSummary`, `Index`). |
@@ -99,7 +132,10 @@ A `terraform apply` after a build ships the new code.
 ### Site
 
 The workflow `.github/workflows/deploy-site.yml` builds the site and uploads it on every push to `main` that changes
-`site/` or `shared/`. It signs in through an OpenID Connect role:
+`site/` or `shared/`, then runs the publisher with `{"republishAll": true}`. Each game and event page is a copy of
+`index.html` with its own head, so a page written before a deploy would keep loading the old build until it is
+written again. This rewrites them all and clears CloudFront's copies of `/game/*` and `/event/*`. The workflow signs
+in through an OpenID Connect role:
 
 1. Set `github_repository = "owner/name"` in `infra/terraform.tfvars` and apply. This makes the role.
 2. In the GitHub repository, add the variables `AWS_DEPLOY_ROLE_ARN` (output `site_deploy_role_arn`), `SITE_BUCKET`
@@ -112,9 +148,10 @@ npm run build --workspace site
 aws s3 sync site/dist/assets s3://<site_bucket>/assets --cache-control "public, max-age=31536000, immutable" --profile resultify-aws
 aws s3 cp site/dist/index.html s3://<site_bucket>/index.html --content-type "text/html; charset=utf-8" --cache-control "no-cache" --profile resultify-aws
 aws cloudfront create-invalidation --distribution-id <distribution_id> --paths /index.html --profile resultify-aws
+aws lambda invoke --function-name resultify-aws-publisher --cli-binary-format raw-in-base64-out --payload '{"republishAll":true}' republish.json --profile resultify-aws
 ```
 
-Old files under `assets/` are never deleted, because game and event pages written before a deploy still load them.
+Old files under `assets/` are never deleted, because a page opened before a deploy may still ask for them.
 The site has no other files today. A file added to `site/public` would need its own upload and a matching
 permission in `infra/github.tf`.
 

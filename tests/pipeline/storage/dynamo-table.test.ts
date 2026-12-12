@@ -59,4 +59,16 @@ describe("dynamo table", () => {
     expect(rows.map((row) => row.id)).toEqual(["a", "b"]);
     expect(inputs[1]?.input).toMatchObject({ IndexName: "byEvent", ExclusiveStartKey: { pk: "GAME#a" } });
   });
+
+  it("scans every page of the event index for all done games", async () => {
+    const { client, inputs } = fakeClient([
+      { Items: [{ pk: "GAME#a", eventKey: "EVENT#wch", id: "a" }], LastEvaluatedKey: { pk: "GAME#a" } },
+      { Items: [{ pk: "GAME#b", eventKey: "EVENT#wch", id: "b" }] },
+    ]);
+    const rows = await createDynamoTable(client, "games").listAllDone();
+    expect(rows).toEqual([{ id: "a" }, { id: "b" }]);
+    expect(inputs.map((sent) => sent.name)).toEqual(["ScanCommand", "ScanCommand"]);
+    expect(inputs[0]?.input).toEqual({ TableName: "games", IndexName: "byEvent" });
+    expect(inputs[1]?.input).toMatchObject({ ExclusiveStartKey: { pk: "GAME#a" } });
+  });
 });

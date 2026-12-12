@@ -36,6 +36,13 @@ describe("local table", () => {
     expect((await table.listEvent("wch")).map((done) => done.id)).toEqual(["a"]);
   });
 
+  it("lists every done game and leaves out queued ones", async () => {
+    const done = summary("a");
+    await table.markDone(queued(done), done, NOW);
+    await table.queueGame(queued(summary("b")), NOW);
+    expect((await table.listAllDone()).map((row) => row.id)).toEqual(["a"]);
+  });
+
   it("keeps the error of a failed game and drops its summary", async () => {
     const game = summary("a");
     await table.markDone(queued(game), game, NOW);

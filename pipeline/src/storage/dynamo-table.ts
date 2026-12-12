@@ -1,9 +1,10 @@
 // The AWS `GameTable`: one DynamoDB table.
 // A game row has the key `GAME#{id}` and the sort key `GAME`. A done row also carries `dayKey` (`DAY#{yyyy-mm-dd}`) and
 // `eventKey` (`EVENT#{eventId}`), which feed the sparse indexes `byDate` and `byEvent`. Both indexes sort on `pk` and
-// project every attribute. A queued or failed row has neither key, so the indexes hold done games only.
+// project every attribute. A queued or failed row has neither key, so the indexes hold done games only, and a scan of
+// `byEvent` reads every done game without the queued, failed and run state rows.
 // The run state lives in the row `RUN#state` with the sort key `RUN`.
-import { BatchGetCommand, GetCommand, PutCommand, QueryCommand, type DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
+import { BatchGetCommand, GetCommand, PutCommand, QueryCommand, ScanCommand, type DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { doneRow, failedRow, queuedRow, type GameRecord, type GameTable } from "./game-table";
 
 export const TABLE_KEYS = {
@@ -19,6 +20,11 @@ const MAX_BATCH_TRIES = 5;
 
 type Item = Record<string, unknown>;
 
+interface Page {
+  Items?: Item[] | undefined;
+  LastEvaluatedKey?: Item | undefined;
+}
+
 const RUN_KEY: Item = { pk: "RUN#state", sk: "RUN" };
 
 export function createDynamoTable(client: DynamoDBDocumentClient, tableName: string): GameTable {
@@ -30,6 +36,7 @@ export function createDynamoTable(client: DynamoDBDocumentClient, tableName: str
     markFailed: (game, error, now) => put(gameItem(failedRow(game, error, now))),
     listDone: (days) => listDays(client, tableName, days),
     listEvent: (eventId) => queryIndex(client, tableName, TABLE_KEYS.byEvent, `EVENT#${eventId}`),
+    listAllDone: () => scanIndex(client, tableName, TABLE_KEYS.byEvent),
     readLastRunAt: () => readLastRunAt(client, tableName),
     writeLastRunAt: (at) => put({ ...RUN_KEY, lastRunAt: at }),
   };
@@ -71,27 +78,45 @@ async function getBatch(client: DynamoDBDocumentClient, tableName: string, keys:
   return found;
 }
 
-async function queryIndex(
+function queryIndex(
   client: DynamoDBDocumentClient,
   tableName: string,
   index: { name: string; partition: string },
   value: string,
 ): Promise<GameRecord[]> {
+  return readAllPages((start) => client.send(new QueryCommand({
+    TableName: tableName,
+    IndexName: index.name,
+    KeyConditionExpression: "#key = :value",
+    ExpressionAttributeNames: { "#key": index.partition },
+    ExpressionAttributeValues: { ":value": value },
+    ...startAt(start),
+  })));
+}
+
+// Reads every row of a sparse index.
+function scanIndex(client: DynamoDBDocumentClient, tableName: string, index: { name: string }): Promise<GameRecord[]> {
+  return readAllPages((start) => client.send(new ScanCommand({
+    TableName: tableName,
+    IndexName: index.name,
+    ...startAt(start),
+  })));
+}
+
+// Asks for the next page of a query or scan until DynamoDB gives no key to go on from.
+async function readAllPages(readPage: (start: Item | undefined) => Promise<Page>): Promise<GameRecord[]> {
   const items: Item[] = [];
   let start: Item | undefined;
   do {
-    const response = await client.send(new QueryCommand({
-      TableName: tableName,
-      IndexName: index.name,
-      KeyConditionExpression: "#key = :value",
-      ExpressionAttributeNames: { "#key": index.partition },
-      ExpressionAttributeValues: { ":value": value },
-      ...(start ? { ExclusiveStartKey: start } : {}),
-    }));
-    items.push(...(response.Items ?? []));
-    start = response.LastEvaluatedKey;
+    const page = await readPage(start);
+    items.push(...(page.Items ?? []));
+    start = page.LastEvaluatedKey;
   } while (start);
   return items.map(toRecord);
+}
+
+function startAt(start: Item | undefined): { ExclusiveStartKey?: Item } {
+  return start ? { ExclusiveStartKey: start } : {};
 }
 
 async function listDays(client: DynamoDBDocumentClient, tableName: string, days: string[]): Promise<GameRecord[]> {
