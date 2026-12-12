@@ -14,6 +14,7 @@ export function GamePage() {
   usePageTitle(pageTitle(game));
   return (
     <article className="game">
+      <div className="read-progress" aria-hidden="true" />
       <GameHeader game={game} />
       <Verdict game={game} />
       <ol className="sections">

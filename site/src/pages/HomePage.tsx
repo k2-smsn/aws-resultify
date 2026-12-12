@@ -25,12 +25,19 @@ export function HomePage() {
   );
 }
 
+// Must read is the top rating and rare, so its empty view says why and leads back to the latest games.
 function EmptyBoard({ mustOnly }: { mustOnly: boolean }) {
+  if (!mustOnly) return <p className="empty">No games yet. New games appear within an hour of their end.</p>;
   return (
-    <p className="empty">
-      {mustOnly
-        ? "No must-read games among the latest ones."
-        : "No games yet. New games appear within an hour of their end."}
-    </p>
+    <div className="message">
+      <h1>No must-read game right now</h1>
+      <p>
+        Must read is the top rating, kept for games with big swings, a sacrifice or an only move. None of the latest
+        games has earned it yet.
+      </p>
+      <Link to="/" className="read-more">
+        See the latest games
+      </Link>
+    </div>
   );
 }

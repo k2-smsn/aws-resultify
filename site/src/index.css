@@ -18,6 +18,8 @@
   --sq-dark: #a8b79c;
   --sq-marked: rgb(230 200 60 / 55%);
   --arrow: rgb(157 43 37 / 82%);
+  --frame: #2a251f;
+  --footer: #efe8dc;
   --serif: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Charter, Georgia, serif;
   --sans:
     system-ui,
@@ -47,6 +49,8 @@
     --sq-light: #cbc3b1;
     --sq-dark: #7f9276;
     --arrow: rgb(200 50 40 / 85%);
+    --frame: #0b0a08;
+    --footer: #100e0b;
   }
 }
 
@@ -65,6 +69,20 @@
 
 body {
   margin: 0;
+}
+
+/* The page grows to fill the window, so the footer sits at the bottom of a short page. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* The width counts the side padding, so the page lines up with the masthead above it. */
+.page {
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 a {
@@ -180,13 +198,27 @@ h2 {
 }
 
 .page {
-  max-width: 75rem;
+  max-width: 77rem;
   margin: 0 auto;
   padding: 1.75rem 1rem 4rem;
 }
 
 .message {
   max-width: 40rem;
+  margin-top: 1.5rem;
+}
+
+.message h1 {
+  margin: 0 0 0.75rem;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-variation-settings: "opsz" 60;
+  letter-spacing: -0.02em;
+}
+
+.message p {
+  font-family: var(--serif);
+  font-size: 1.15rem;
 }
 
 .empty {
@@ -434,7 +466,8 @@ strong.player-name {
 
 .lead-figure .board {
   max-width: none;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 12px 32px -12px rgb(0 0 0 / 35%);
+  border-width: 0.55rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 18px 40px -16px rgb(0 0 0 / 45%);
 }
 
 /* STORIES
@@ -460,6 +493,24 @@ strong.player-name {
   box-shadow: inset 0 3px 0 -1px var(--tier);
   color: var(--text);
   text-decoration: none;
+}
+
+.story {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.story:hover,
+.story:focus-visible {
+  transform: translateY(-2px);
+}
+
+/* A must-read story stands out on a tinted ground, with the gold rule on top a little heavier. */
+.story.tier-gold {
+  padding: 0.9rem 1rem 1rem;
+  background: color-mix(in srgb, var(--tier-gold) 8%, transparent);
+  box-shadow: inset 0 4px 0 -1px var(--tier);
 }
 
 .story-title {
@@ -643,13 +694,17 @@ strong.player-name {
 }
 
 /* BOARD */
+/* The board sits in a dark frame, like a printed diagram on a wooden board. */
 .board {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   max-width: 22rem;
   aspect-ratio: 1;
-  border-radius: 0.2rem;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 10%), 0 8px 20px -10px rgb(0 0 0 / 30%);
+  border: 0.4rem solid var(--frame);
+  border-radius: 0.3rem;
+  background: var(--frame);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 10px 24px -12px rgb(0 0 0 / 40%);
 }
 
 .sq-light {
@@ -728,4 +783,175 @@ strong.player-name {
 
 .stage {
   margin-top: 2.5rem;
+}
+
+/* READING PROGRESS
+   A thin bar on top of a game page fills as the reader scrolls. Browsers without scroll timelines leave it out. */
+.read-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: read-progress linear both;
+  animation-timeline: scroll(root);
+}
+
+@supports not (animation-timeline: scroll()) {
+  .read-progress {
+    display: none;
+  }
+}
+
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* DROP CAP
+   The first section of a game opens with a large initial, as a magazine article does. */
+.sections > li:first-child .section-text > p:last-child::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  color: var(--accent);
+  font-size: 3.6em;
+  font-weight: 700;
+  line-height: 0.82;
+}
+
+/* ARRIVAL
+   Stories rise in gently as a page opens, one after another. Readers who ask for less motion get none. */
+@media (prefers-reduced-motion: no-preference) {
+  .lead,
+  .grid > li,
+  .game-header,
+  .verdict {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .grid > li:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .grid > li:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .grid > li:nth-child(n + 4) {
+    animation-delay: 0.18s;
+  }
+  .verdict {
+    animation-delay: 0.08s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story {
+    transition: none;
+  }
+
+  .story:hover,
+  .story:focus-visible {
+    transform: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* FOOTER
+   A deeper paper band under a double rule: what the site is, the rating key and the events covered. */
+.site-footer {
+  margin-top: 2rem;
+  border-top: 3px double var(--rule);
+  background: var(--footer);
+}
+
+.footer-inner {
+  display: grid;
+  gap: 2rem 3rem;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 1.5rem;
+}
+
+@media (min-width: 52rem) {
+  .footer-inner {
+    grid-template-columns: 1.1fr 1.6fr 0.9fr;
+  }
+}
+
+.footer-mark {
+  margin: 0 0 0.5rem;
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variation-settings: "opsz" 60;
+  letter-spacing: -0.02em;
+}
+
+.footer-about p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+.site-footer h2 {
+  margin: 0 0 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.footer-key dl {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.key-row {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.key-row dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.footer-events ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+}
+
+.colophon {
+  max-width: 73rem;
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 75rem) {
+  .colophon {
+    margin: 0 1rem;
+  }
 }

@@ -1,5 +1,6 @@
-// The frame of every page: the site name, the page, and scroll positions that come back on Back.
+// The frame of every page: the masthead, the page, the footer, and scroll positions that come back on Back.
 import { Outlet, ScrollRestoration } from "react-router";
+import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 
 export function Layout() {
@@ -9,6 +10,7 @@ export function Layout() {
       <main className="page">
         <Outlet />
       </main>
+      <SiteFooter />
       <ScrollRestoration />
     </>
   );
