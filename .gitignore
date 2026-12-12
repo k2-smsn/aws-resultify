@@ -10,6 +10,7 @@ PLAN.md
 .claude/
 *.tfvars
 !*.tfvars.example
+backend.hcl
 *.tfplan
 pipeline/vendor/
 infra/.build/

@@ -1,3 +1,25 @@
+variable "account_id" {
+  description = "The AWS account this stack belongs to. Terraform refuses to run against any other, and bucket names carry it."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.account_id))
+    error_message = "The account id is 12 digits."
+  }
+}
+
+variable "aws_region" {
+  description = "The region of every resource. The writer's Bedrock inference profile in pipeline/src/config.ts must be offered there."
+  type        = string
+  default     = "ap-southeast-2"
+}
+
+variable "aws_profile" {
+  description = "The AWS CLI profile Terraform signs in with. Null uses the default credential chain, such as AWS_PROFILE."
+  type        = string
+  default     = null
+}
+
 variable "budget_limit_usd" {
   description = "Monthly cost limit of the whole account in USD. The budget emails at 80 percent of actual spend and at 100 percent of the forecast."
   type        = string

@@ -54,7 +54,7 @@ data "aws_iam_policy_document" "planner" {
     condition {
       test     = "StringEquals"
       variable = "kms:ViaService"
-      values   = ["ssm.ap-southeast-2.amazonaws.com"]
+      values   = ["ssm.${var.aws_region}.amazonaws.com"]
     }
   }
 }
@@ -97,7 +97,7 @@ data "aws_iam_policy_document" "analyser" {
   statement {
     actions = ["bedrock:InvokeModel"]
     resources = [
-      "arn:aws:bedrock:ap-southeast-2:${local.account_id}:inference-profile/${local.writer_profile_id}",
+      "arn:aws:bedrock:${var.aws_region}:${local.account_id}:inference-profile/${local.writer_profile_id}",
       "arn:aws:bedrock:*::foundation-model/${local.writer_model_id}",
     ]
   }

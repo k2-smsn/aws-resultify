@@ -1,6 +1,7 @@
 # TERRAFORM AND PROVIDER
 # State lives in a versioned S3 bucket that was created by hand before the first run. S3-native locking
-# (`use_lockfile`) guards it, so no DynamoDB lock table is needed.
+# (`use_lockfile`) guards it, so no DynamoDB lock table is needed. The bucket, region and profile of the state are
+# given at init from the git-ignored `backend.hcl`, written like `backend.hcl.example`.
 terraform {
   required_version = ">= 1.16"
 
@@ -16,10 +17,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "resultify-aws-tfstate-360289920069"
     key          = "resultify-aws/terraform.tfstate"
-    region       = "ap-southeast-2"
-    profile      = "resultify-aws"
     encrypt      = true
     use_lockfile = true
   }
@@ -27,9 +25,9 @@ terraform {
 
 # Terraform refuses to run against any account other than this project's own.
 provider "aws" {
-  profile             = "resultify-aws"
-  region              = "ap-southeast-2"
-  allowed_account_ids = ["360289920069"]
+  profile             = var.aws_profile
+  region              = var.aws_region
+  allowed_account_ids = [var.account_id]
 
   default_tags {
     tags = {
