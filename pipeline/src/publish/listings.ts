@@ -1,6 +1,15 @@
 // The listings the site reads: the Home index of recent games and one listing per event. Both are built from done
 // rows of the table every time, so a missed or repeated publish heals on the next one.
-import { TIERS, type EventSummary, type Game, type GameSummary, type Index, type Tier } from "@resultify-aws/shared";
+import {
+  keySection,
+  TIERS,
+  type EventSummary,
+  type Game,
+  type GameSummary,
+  type Index,
+  type KeyBoard,
+  type Tier,
+} from "@resultify-aws/shared";
 import type { GameRecord } from "../storage/game-table";
 
 export function buildIndex(rows: GameRecord[], now: Date): Index {
@@ -20,10 +29,18 @@ export function recentDays(now: Date, count: number): string[] {
   return Array.from({ length: count }, (_, back) => new Date(now.getTime() - back * 86_400_000).toISOString().slice(0, 10));
 }
 
-// The fields of a game a card needs.
+// The fields of a game a card needs, with the board of its key moment.
 export function summarize(game: Game): GameSummary {
   const { sections: _sections, keywords: _keywords, ...summary } = game;
-  return summary;
+  const key = keyBoardOf(game);
+  return key ? { ...summary, key } : summary;
+}
+
+// Undefined for a game with no section.
+function keyBoardOf(game: Game): KeyBoard | undefined {
+  const section = keySection(game);
+  if (!section) return undefined;
+  return { fen: section.fen, ...(section.move && { move: section.move }), ...(section.arrow && { arrow: section.arrow }) };
 }
 
 // By game day, then by when each game was done, the newest first.

@@ -38,4 +38,14 @@ describe("summarize", () => {
     const game = { ...summary("a"), keywords: [{ text: "endgame", tier: "blue" as const }], sections: [] };
     expect(summarize(game)).toEqual(summary("a"));
   });
+
+  it("keeps the board of the key moment", () => {
+    const fen = "8/8/8/8/8/8/8/K6k w - - 0 40";
+    const sections = [
+      { kind: "opening" as const, title: "Opening", body: "Text.", ply: 10, fen: "8/8/8/8/8/8/8/8 w - - 0 5" },
+      { kind: "moment" as const, title: "Moment", body: "Text.", ply: 79, fen, move: "Kb2", arrow: ["a1", "b2"] as [string, string] },
+    ];
+    const game = { ...summary("a"), keywords: [], sections };
+    expect(summarize(game).key).toEqual({ fen, move: "Kb2", arrow: ["a1", "b2"] });
+  });
 });

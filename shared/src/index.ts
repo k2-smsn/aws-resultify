@@ -57,8 +57,20 @@ export interface Game {
   lichessUrl: string;
 }
 
-// The fields a game card needs, so listings stay small.
-export type GameSummary = Omit<Game, "sections" | "keywords">;
+// The board of a game's key moment, for the small board on a game card.
+export interface KeyBoard {
+  fen: string;
+  move?: string;
+  arrow?: [string, string];
+}
+
+// The fields a game card needs, so listings stay small. A summary written before key boards existed has none.
+export type GameSummary = Omit<Game, "sections" | "keywords"> & { key?: KeyBoard };
+
+// The section that stands for the whole game: its first turning point, or its last section when it had none.
+export function keySection(game: Pick<Game, "sections">): Section | undefined {
+  return game.sections.find((section) => section.kind === "moment") ?? game.sections.at(-1);
+}
 
 export interface EventSummary {
   id: string;

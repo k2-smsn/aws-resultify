@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Game, GameSummary, Section } from "../../shared/src/index";
-import { homeView, leadSection } from "../../site/src/content/home-view";
+import { keySection } from "../../shared/src/index";
+import { homeView } from "../../site/src/content/home-view";
 import { localDay, longDate } from "../../site/src/content/format";
 
 function game(id: string, eventId: string, tier: GameSummary["tier"] = "blue"): GameSummary {
@@ -50,13 +51,13 @@ describe("homeView", () => {
   });
 });
 
-describe("leadSection", () => {
+describe("keySection", () => {
   it("picks the first turning point, or the last section when there is none", () => {
     const withMoment = { sections: [section("opening", 10), section("moment", 40), section("moment", 60)] } as Game;
     const withoutMoment = { sections: [section("opening", 10), section("finish", 90)] } as Game;
 
-    expect(leadSection(withMoment)?.ply).toBe(40);
-    expect(leadSection(withoutMoment)?.kind).toBe("finish");
+    expect(keySection(withMoment)?.ply).toBe(40);
+    expect(keySection(withoutMoment)?.kind).toBe("finish");
   });
 });
 

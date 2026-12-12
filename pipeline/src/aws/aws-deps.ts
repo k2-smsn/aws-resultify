@@ -8,6 +8,7 @@ import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import type { PipelineStores } from "../analyser/process-game";
 import { config } from "../config";
 import { createCloudFrontInvalidator } from "../publish/cloudfront-invalidator";
+import type { ResummarizeStores } from "../publish/resummarize";
 import type { PublishDeps } from "../publish/types";
 import { createSqsQueue } from "../queue/sqs-queue";
 import type { PlannerDeps } from "../planner/run-planner";
@@ -30,6 +31,10 @@ export function pipelineStores(): PipelineStores {
     site: createS3Store(s3, requireEnv("SITE_BUCKET")),
     table: gameTable(),
   };
+}
+
+export function resummarizeStores(): ResummarizeStores {
+  return { site: createS3Store(new S3Client({ region: config.region }), requireEnv("SITE_BUCKET")), table: gameTable() };
 }
 
 // CloudFront is a global service whose API lives in `us-east-1`.

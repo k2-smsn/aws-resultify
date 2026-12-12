@@ -1,5 +1,5 @@
 // What Home shows: the lead story on top and the rest of the games under it, all games or only the must-read ones.
-import type { Game, GameSummary, Index, Section } from "@resultify-aws/shared";
+import type { GameSummary, Index } from "@resultify-aws/shared";
 import { MUST_READ } from "./format";
 
 export interface HomeView {
@@ -30,12 +30,6 @@ function addToGroups(groups: EventGroup[], game: GameSummary): EventGroup[] {
   const last = groups.at(-1);
   if (last?.eventId === game.eventId) return [...groups.slice(0, -1), { ...last, games: [...last.games, game] }];
   return [...groups, { eventId: game.eventId, eventName: game.eventName, games: [game] }];
-}
-
-// The section whose board shows the lead story: the first turning point of the game, or its last section when the
-// game had none.
-export function leadSection(game: Game): Section | undefined {
-  return game.sections.find((section) => section.kind === "moment") ?? game.sections.at(-1);
 }
 
 function isMustRead(game: GameSummary): boolean {
