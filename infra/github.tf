@@ -1,8 +1,8 @@
 # GITHUB DEPLOY ROLE
 # The site workflow signs in to AWS with GitHub's OpenID Connect token, so no AWS key is stored in GitHub. The role
-# trusts only pushes to the main branch of one repository, and may only replace the built site files, clear
-# CloudFront's copy and run the publisher, which rewrites every page on the new build. It is made once
-# `github_repository` is set.
+# trusts only pushes to the main branch of one repository, named by its ids as GitHub writes it in the token. It may
+# only replace the built site files, clear CloudFront's copy and run the publisher, which rewrites every page on the
+# new build. It is made once `github_repository` is set.
 locals {
   github_enabled = var.github_repository != ""
 }

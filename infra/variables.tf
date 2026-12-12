@@ -27,7 +27,7 @@ variable "analyser_memory_mb" {
 }
 
 variable "github_repository" {
-  description = "GitHub repository that deploys the site, written owner/name. Empty makes no deploy role."
+  description = "GitHub repository that deploys the site, as GitHub names it in its sign-in token: owner@ownerId/name@repoId. Empty makes no deploy role."
   type        = string
   default     = ""
 }

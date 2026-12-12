@@ -137,7 +137,9 @@ The workflow `.github/workflows/deploy-site.yml` builds the site and uploads it 
 written again. This rewrites them all and clears CloudFront's copies of `/game/*` and `/event/*`. The workflow signs
 in through an OpenID Connect role:
 
-1. Set `github_repository = "owner/name"` in `infra/terraform.tfvars` and apply. This makes the role.
+1. Set `github_repository = "owner@ownerId/name@repoId"` in `infra/terraform.tfvars` and apply. This makes the role.
+   GitHub names the repository with its numeric ids in the sign-in token, so a deleted and remade repository of the
+   same name is not trusted. Both ids are in `https://api.github.com/repos/owner/name` (`owner.id` and `id`).
 2. In the GitHub repository, add the variables `AWS_DEPLOY_ROLE_ARN` (output `site_deploy_role_arn`), `SITE_BUCKET`
    (output `site_bucket`) and `DISTRIBUTION_ID` (output `distribution_id`).
 
