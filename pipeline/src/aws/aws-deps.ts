@@ -41,6 +41,7 @@ export function publishDeps(): PublishDeps {
       new CloudFrontClient({ region: "us-east-1" }),
       requireEnv("DISTRIBUTION_ID"),
     ),
+    siteUrl: requireEnv("SITE_URL"),
   };
 }
 

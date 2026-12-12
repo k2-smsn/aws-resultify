@@ -111,7 +111,7 @@ resource "aws_iam_role_policy" "analyser" {
 
 # PUBLISHER
 # Reads the table stream and the done games, reads the page template, writes listings and pages, and invalidates the
-# changed listings. After a site deploy it scans the done games index to rewrite every page.
+# changed listings and the RSS feed. After a site deploy it scans the done games index to rewrite every page.
 data "aws_iam_policy_document" "publisher" {
   statement {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
@@ -137,6 +137,7 @@ data "aws_iam_policy_document" "publisher" {
     actions = ["s3:PutObject"]
     resources = [
       "${aws_s3_bucket.site.arn}/content/index.json",
+      "${aws_s3_bucket.site.arn}/feed.xml",
       "${aws_s3_bucket.site.arn}/content/events/*",
       "${aws_s3_bucket.site.arn}/game/*",
       "${aws_s3_bucket.site.arn}/event/*",

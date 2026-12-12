@@ -1,11 +1,13 @@
 // Publishes the games given: rebuilds the Home index and the listing of every event they belong to from the table,
-// writes a page for each done game and each of those events, then invalidates the changed listings in CloudFront.
+// writes a page for each done game and each of those events, rebuilds the RSS feed from every done game, then
+// invalidates the changed listings and the feed in CloudFront.
 // Game files are not invalidated: a game is written once, before its first publish.
 // A game that is not done is skipped, so only checked text is ever listed. With no game given, only the Home index is
 // rebuilt, which also drops the days that fell out of it.
 import type { EventSummary, GameSummary, Index } from "@resultify-aws/shared";
 import type { GameRecord, GameTable } from "../storage/game-table";
-import { HTML_TYPE, type DataStore } from "../storage/storage";
+import { HTML_TYPE, RSS_TYPE, type DataStore } from "../storage/storage";
+import { buildFeed } from "./feed";
 import { buildHomeIndex } from "./home-index";
 import { buildEvent } from "./listings";
 import { eventPage, gamePage } from "./page-head";
@@ -20,6 +22,7 @@ export async function publishSite(gameIds: string[], deps: PublishDeps, now: Dat
   await writeIndex(deps.site, index);
   await writeEvents(deps.site, template, events);
   await writeGamePages(deps.site, template, games);
+  await writeFeed(deps, now);
   const paths = changedPaths(events);
   await deps.invalidator.invalidate(paths);
   return { games: games.length, events: events.length, paths };
@@ -59,7 +62,12 @@ async function writeGamePages(site: DataStore, template: string, games: GameSumm
   for (const game of games) await site.writeText(siteKeys.gamePage(game.id), gamePage(template, game), HTML_TYPE);
 }
 
+async function writeFeed(deps: PublishDeps, now: Date): Promise<void> {
+  const feed = buildFeed(await deps.table.listAllDone(), deps.siteUrl, now);
+  await deps.site.writeText(siteKeys.feed, feed, RSS_TYPE);
+}
+
 function changedPaths(events: EventSummary[]): string[] {
   const eventKeys = events.flatMap((event) => [siteKeys.event(event.id), siteKeys.eventPage(event.id)]);
-  return [siteKeys.index, ...eventKeys].map(pathOf);
+  return [siteKeys.index, ...eventKeys, siteKeys.feed].map(pathOf);
 }

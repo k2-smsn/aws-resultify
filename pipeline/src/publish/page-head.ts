@@ -5,10 +5,16 @@ import { config } from "../config";
 
 export function gamePage(template: string, game: GameSummary): string {
   return renderHead(template, {
-    title: `${surname(game.white.name)} ${resultText(game.result)} ${surname(game.black.name)}: ${game.eventName}, ${game.stage}`,
+    title: gameTitle(game),
     description: game.verdict || `${game.white.name} against ${game.black.name}, ${game.stage} of ${game.eventName}.`,
     type: "article",
   });
+}
+
+// A game named the way a headline reads, such as `Gukesh 0-1 Ding: World Championship, Game 3`.
+export function gameTitle(game: GameSummary): string {
+  const players = `${surname(game.white.name)} ${resultText(game.result)} ${surname(game.black.name)}`;
+  return `${players}: ${game.eventName}, ${game.stage}`;
 }
 
 export function eventPage(template: string, event: EventSummary): string {

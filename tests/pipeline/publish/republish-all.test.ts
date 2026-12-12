@@ -11,6 +11,7 @@ import type { DataStore } from "../../../pipeline/src/storage/storage";
 import { queued, summary } from "./fixture";
 
 const NOW = new Date("2026-12-11T06:00:00Z");
+const SITE_URL = "https://resultify.test";
 const OLD = '<html><head><title>Resultify</title><script src="/assets/index-old.js"></script></head></html>';
 const NEW = '<html><head><title>Resultify</title><script src="/assets/index-new.js"></script></head></html>';
 
@@ -41,7 +42,7 @@ describe("republishAll", () => {
     await site.writeText("game/b.html", OLD, "text/html");
     await site.writeText("index.html", NEW, "text/html");
 
-    const report = await republishAll({ table, site, invalidator }, NOW);
+    const report = await republishAll({ table, site, invalidator, siteUrl: SITE_URL }, NOW);
 
     for (const key of ["game/a.html", "game/b.html", "event/wch.html"]) {
       expect(await site.readText(key)).toContain("index-new.js");

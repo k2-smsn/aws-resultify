@@ -15,6 +15,8 @@ export interface PublishDeps {
   // The site bucket, or `local-content/site/` for the local runner.
   site: DataStore;
   invalidator: Invalidator;
+  // The public address of the site with no trailing slash, for the absolute links of the feed.
+  siteUrl: string;
 }
 
 export interface PublishReport {

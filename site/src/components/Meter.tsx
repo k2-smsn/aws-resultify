@@ -1,7 +1,7 @@
 // The must-read meter: four bars and a word, coloured by tier. The word and the number of filled bars carry the
 // meaning too, so colour is never the only signal.
 import { TIERS, type Tier } from "@resultify-aws/shared";
-import { TIER_WORDS } from "../content/format";
+import { TIER_WORDS } from "@resultify-aws/shared";
 
 export function Meter({ tier }: { tier: Tier }) {
   const filled = TIERS.indexOf(tier) + 1;

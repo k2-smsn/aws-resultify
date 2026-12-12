@@ -145,6 +145,7 @@ resource "aws_lambda_function" "publisher" {
       GAMES_TABLE     = aws_dynamodb_table.games.name
       SITE_BUCKET     = aws_s3_bucket.site.bucket
       DISTRIBUTION_ID = aws_cloudfront_distribution.site.id
+      SITE_URL        = "https://${aws_cloudfront_distribution.site.domain_name}"
     }
   }
 

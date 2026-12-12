@@ -1,4 +1,5 @@
-// The footer of every page: how the site works, how games are rated, the events covered and where the games come from.
+// The footer of every page: how the site works, how games are rated, the events covered, where the games come from
+// and the RSS feed.
 import { COVERED_EVENTS, HOW_IT_WORKS, TIER_MEANINGS } from "../content/coverage";
 import { Meter } from "./Meter";
 
@@ -33,7 +34,8 @@ export function SiteFooter() {
         </section>
       </div>
       <p className="colophon">
-        Games from Lichess broadcasts. Positions checked by Stockfish. Text written by Claude on Amazon Bedrock.
+        Games from Lichess broadcasts. Positions checked by Stockfish. Text written by Claude on Amazon Bedrock.{" "}
+        <a href="/feed.xml">Follow by RSS</a>.
       </p>
     </footer>
   );

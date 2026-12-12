@@ -57,12 +57,5 @@ export function timeControlTag(timeControl: TimeControl): string | undefined {
   return timeControl === "classical" ? undefined : timeControl[0]!.toUpperCase() + timeControl.slice(1);
 }
 
-export const TIER_WORDS: Record<Tier, string> = {
-  grey: "Skip",
-  blue: "Solid",
-  green: "Interesting",
-  gold: "Must read",
-};
-
 // The must-read tier, which the Home filter keeps.
 export const MUST_READ: Tier = "gold";

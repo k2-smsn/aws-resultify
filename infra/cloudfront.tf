@@ -25,10 +25,10 @@ data "aws_cloudfront_response_headers_policy" "security" {
   name = "Managed-SecurityHeadersPolicy"
 }
 
-# Listings are cached for 60 seconds at most, even when the publisher's invalidation is slow to land.
+# Listings and the RSS feed are cached for 60 seconds at most, even when the publisher's invalidation is slow to land.
 resource "aws_cloudfront_cache_policy" "listings" {
   name        = "${local.name}-listings"
-  comment     = "Short cache for the home and event listings."
+  comment     = "Short cache for the home and event listings and the feed."
   min_ttl     = 0
   default_ttl = 60
   max_ttl     = 60
@@ -79,6 +79,17 @@ resource "aws_cloudfront_distribution" "site" {
 
   ordered_cache_behavior {
     path_pattern               = "/content/index.json"
+    target_origin_id           = "site"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = true
+    cache_policy_id            = aws_cloudfront_cache_policy.listings.id
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
+  }
+
+  ordered_cache_behavior {
+    path_pattern               = "/feed.xml"
     target_origin_id           = "site"
     viewer_protocol_policy     = "redirect-to-https"
     allowed_methods            = ["GET", "HEAD"]

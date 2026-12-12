@@ -4,6 +4,14 @@
 export const TIERS = ["grey", "blue", "green", "gold"] as const;
 export type Tier = (typeof TIERS)[number];
 
+// The word a reader sees for each tier, on the site and in the feed.
+export const TIER_WORDS: Record<Tier, string> = {
+  grey: "Skip",
+  blue: "Solid",
+  green: "Interesting",
+  gold: "Must read",
+};
+
 export type Result = "1-0" | "0-1" | "1/2-1/2";
 export type TimeControl = "classical" | "rapid" | "blitz" | "armageddon";
 

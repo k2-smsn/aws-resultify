@@ -11,3 +11,4 @@ export interface DataStore {
 
 export const JSON_TYPE = "application/json; charset=utf-8";
 export const HTML_TYPE = "text/html; charset=utf-8";
+export const RSS_TYPE = "application/rss+xml; charset=utf-8";

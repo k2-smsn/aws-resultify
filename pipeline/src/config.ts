@@ -189,6 +189,13 @@ export const config = {
     // When those days hold fewer games than this, Home is topped up with the newest done games of `homeFillDays`.
     homeMinGames: 12,
     homeFillDays: 30,
+    // The address of the local site, which the feed links to when the local runner publishes.
+    localSiteUrl: "http://localhost:5173",
+    // The RSS feed lists this many of the newest published games.
+    feedGames: 30,
+    feedDescription:
+      "The top games of elite international chess, checked by Stockfish and told in plain words, each with a rating " +
+      "from Skip to Must read.",
   },
 
   // The window `--dry` looks back over.
