@@ -33,6 +33,18 @@ export function dateLabel(date: string, today: Date): string {
   }).format(day);
 }
 
+// The masthead date, such as `Saturday, 12 December 2026`, in the reader's own time zone.
+export function longDate(today: Date): string {
+  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(
+    today,
+  );
+}
+
+// The reader's own day as `yyyy-mm-dd`, the machine form of `longDate`.
+export function localDay(today: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(today);
+}
+
 // The move with its number, read from the position before it: `26.Kd2` for White, `26...Rxe2` for Black.
 export function moveLabel(fenBefore: string, move: string): string {
   const [, side, , , , fullMove] = fenBefore.split(" ");

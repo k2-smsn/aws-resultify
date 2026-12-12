@@ -1,5 +1,6 @@
-// One game on the Home grid or an event page. The whole card links to the game. The left edge takes the tier colour.
-// On an event page the event name is left out, and so is the stage when it is the heading the card sits under.
+// One game as a short story on Home or an event page: a kicker, the players as the headline, the verdict, then the
+// date and the must-read meter. The whole story links to the game. On an event page the event name is left out, and
+// so is the stage when it is the heading the story sits under.
 import { Link } from "react-router";
 import type { GameSummary } from "@resultify-aws/shared";
 import { dateLabel, timeControlTag } from "../content/format";
@@ -15,21 +16,24 @@ interface GameCardProps {
 
 export function GameCard({ game, today, showEvent, heading }: GameCardProps) {
   const tag = timeControlTag(game.timeControl);
+  const showStage = game.stage !== heading;
   return (
-    <Link to={`/game/${game.id}`} className={`card tier-${game.tier}`}>
-      <span className="card-top">
+    <Link to={`/game/${game.id}`} className={`story tier-${game.tier}`}>
+      {(showEvent || showStage || tag) && (
+        <span className="kicker">
+          {showEvent && <span>{game.eventName}</span>}
+          {showStage && <span>{game.stage}</span>}
+          {tag && <span>{tag}</span>}
+        </span>
+      )}
+      <span className="story-title">
         <Players game={game} />
+      </span>
+      {game.verdict && <span className="story-verdict">{game.verdict}</span>}
+      <span className="story-foot">
+        <time dateTime={game.date}>{dateLabel(game.date, today)}</time>
         <Meter tier={game.tier} />
       </span>
-      <span className="card-event">
-        {showEvent && <span>{game.eventName}</span>}
-        {game.stage !== heading && <span>{game.stage}</span>}
-        {tag && <span className="tag">{tag}</span>}
-      </span>
-      {game.verdict && <span className="card-verdict">{game.verdict}</span>}
-      <time className="card-date" dateTime={game.date}>
-        {dateLabel(game.date, today)}
-      </time>
     </Link>
   );
 }

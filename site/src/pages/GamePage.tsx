@@ -1,4 +1,5 @@
-// One game: the header row, the verdict with its keywords, then each section with its board.
+// One game told as an article: the kicker and the players as the headline, the verdict as the standfirst with its
+// keywords, then each section with its board, numbered in the order of the game.
 import { Link, useLoaderData } from "react-router";
 import type { Game, Section } from "@resultify-aws/shared";
 import { dateLabel, displayName, moveLabel, resultText, timeControlTag } from "../content/format";
@@ -16,9 +17,9 @@ export function GamePage() {
       <GameHeader game={game} />
       <Verdict game={game} />
       <ol className="sections">
-        {game.sections.map((section) => (
+        {game.sections.map((section, index) => (
           <li key={`${section.kind}-${section.ply}`}>
-            <SectionView section={section} />
+            <SectionView section={section} number={index + 1} />
           </li>
         ))}
       </ol>
@@ -35,17 +36,19 @@ function GameHeader({ game }: { game: Game }) {
   const tag = timeControlTag(game.timeControl);
   return (
     <header className={`game-header tier-${game.tier}`}>
+      <p className="kicker">
+        <Link to={`/event/${game.eventId}`}>{game.eventName}</Link>
+        <span>{game.stage}</span>
+        {tag && <span>{tag}</span>}
+      </p>
       <h1>
         <Players game={game} />
       </h1>
-      <p className="game-meta">
-        <Link to={`/event/${game.eventId}`}>{game.eventName}</Link>
-        <span>{game.stage}</span>
-        {tag && <span className="tag">{tag}</span>}
+      <p className="byline">
         <time dateTime={game.date}>{dateLabel(game.date, new Date())}</time>
         <span>{game.readMinutes} min read</span>
+        <Meter tier={game.tier} />
       </p>
-      <Meter tier={game.tier} />
     </header>
   );
 }
@@ -70,19 +73,23 @@ function Verdict({ game }: { game: Game }) {
 const KIND_WORDS: Record<Section["kind"], string> = { opening: "Opening", moment: "Moment", finish: "Finish" };
 
 // A section's board shows the position before its move, with the move as the arrow.
-function SectionView({ section }: { section: Section }) {
+function SectionView({ section, number }: { section: Section; number: number }) {
   const move = section.move ? moveLabel(section.fen, section.move) : undefined;
   return (
     <section className={`section section-${section.kind}`}>
       <div className="section-text">
         <p className="section-kind">
+          <span className="section-number">{String(number).padStart(2, "0")}</span>
           {KIND_WORDS[section.kind]}
           {move && <span className="move">{move}</span>}
         </p>
         <h2>{section.title}</h2>
         <p>{section.body}</p>
       </div>
-      <Board fen={section.fen} arrow={section.arrow} label={move ? `The board before ${move}` : "The board"} />
+      <figure className="section-figure">
+        <Board fen={section.fen} arrow={section.arrow} label={move ? `The board before ${move}` : "The board"} />
+        {move && <figcaption className="caption">The board before {move}</figcaption>}
+      </figure>
     </section>
   );
 }

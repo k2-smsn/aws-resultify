@@ -2,10 +2,22 @@
 import { data, type LoaderFunctionArgs } from "react-router";
 import type { EventSummary, Game, Index } from "@resultify-aws/shared";
 import { contentPaths } from "./content-paths";
+import { homeView, type HomeView } from "./home-view";
 import { readContent } from "./read-content";
 
+export interface HomeData extends HomeView {
+  // The whole game of the lead story, for its board. Null when there is no game or its file is missing.
+  leadGame: Game | null;
+}
+
+// Home reads the index, then the file of its lead game. The view lives in the URL as `?must=1`.
+export async function homeLoader({ request }: LoaderFunctionArgs): Promise<HomeData> {
+  const view = homeView(await readIndex(), new URL(request.url).searchParams.get("must") === "1");
+  return { ...view, leadGame: view.lead ? await readContent<Game>(contentPaths.game(view.lead.id)) : null };
+}
+
 // A missing index shows an empty board, not an error, because the site is live before the first game is published.
-export async function homeLoader(): Promise<Index> {
+async function readIndex(): Promise<Index> {
   return (await readContent<Index>(contentPaths.index)) ?? { generatedAt: "", games: [] };
 }
 

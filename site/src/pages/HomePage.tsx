@@ -1,28 +1,28 @@
-// Home: the latest games, newest first, or only the must-read ones. The header switches between the two views, and
-// the view lives in the URL as `?must=1`, so a shared link keeps it.
-import { useLoaderData, useSearchParams } from "react-router";
-import type { GameSummary } from "@resultify-aws/shared";
-import { MUST_READ } from "../content/format";
+// Home: the latest game as the lead story, then the other games, newest first, under a heading for each event. The
+// header switches between all games and the must-read ones only.
+import { Link, useLoaderData } from "react-router";
 import type { homeLoader } from "../content/loaders";
 import { usePageTitle } from "../content/use-page-title";
 import { GameGrid } from "../components/GameGrid";
+import { LeadStory } from "../components/LeadStory";
 
 export function HomePage() {
-  const index = useLoaderData<typeof homeLoader>();
-  const [params] = useSearchParams();
-  const mustOnly = params.get("must") === "1";
-  usePageTitle(undefined);
-  const games = mustOnly ? index.games.filter(isMustRead) : index.games;
+  const { mustOnly, lead, rest, leadGame } = useLoaderData<typeof homeLoader>();
+  usePageTitle(mustOnly ? "Must read" : undefined);
+  if (!lead) return <EmptyBoard mustOnly={mustOnly} />;
   return (
     <>
-      <h1 className="page-title">{mustOnly ? "Must-read games" : "Latest games"}</h1>
-      {games.length > 0 ? <GameGrid games={games} /> : <EmptyBoard mustOnly={mustOnly} />}
+      <LeadStory game={lead} full={leadGame} />
+      {rest.map((group) => (
+        <section key={`${group.eventId}-${group.games[0]?.id}`} className="more">
+          <h2 className="rule-heading">
+            <Link to={`/event/${group.eventId}`}>{group.eventName}</Link>
+          </h2>
+          <GameGrid games={group.games} showEvent={false} />
+        </section>
+      ))}
     </>
   );
-}
-
-function isMustRead(game: GameSummary): boolean {
-  return game.tier === MUST_READ;
 }
 
 function EmptyBoard({ mustOnly }: { mustOnly: boolean }) {

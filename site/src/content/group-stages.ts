@@ -13,6 +13,15 @@ export function groupByStage(games: GameSummary[]): StageGroup[] {
   return [...groups].map(([stage, members]) => ({ stage, games: members }));
 }
 
+// The groups an event page shows. When every stage holds one game, as in a match where each game is its own stage,
+// a heading per game would only repeat the card under it, so the games share one group.
+export function eventSections(games: GameSummary[]): StageGroup[] {
+  const groups = groupByStage(games);
+  return groups.every((group) => group.games.length === 1) ? [{ stage: ALL_GAMES, games }] : groups;
+}
+
+export const ALL_GAMES = "All games";
+
 function addToGroup(groups: Map<string, GameSummary[]>, stage: string, game: GameSummary): void {
   groups.set(stage, [...(groups.get(stage) ?? []), game]);
 }
