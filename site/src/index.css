@@ -1,88 +1,88 @@
 /* COLOURS
-   Every page opens on a band of deep board green, the felt of a tournament table, and reads on paper below it. Green
-   leads, brass marks what matters most, and the red of the move arrow stays on the board. Tier colours are used for
-   text and thin lines, so each one keeps at least 4.5 to 1 contrast on its background, in light and in dark mode. */
+   Sea glass: every page opens on a band of deep calm teal and reads on a misty ground below it. Soft sand marks what
+   matters most, and the coral of the move arrow stays on the board. Tier colours are used for text and thin lines, so
+   each one keeps at least 4.5 to 1 contrast on its background, in light and in dark mode. */
 :root {
   color-scheme: light dark;
-  --bg: #f6f4ef;
+  --bg: #f2f6f6;
   --surface: #ffffff;
-  --text: #16181a;
-  --muted: #5b6064;
-  --line: #dcd8cf;
-  --accent: #1b6a4c;
-  --felt: #123d30;
-  --felt-light: #1d5743;
-  --felt-deep: #0a281f;
-  --on-felt: #f3efe4;
-  --on-felt-muted: #b9c8bf;
-  --felt-line: rgb(243 239 228 / 16%);
-  --brass: #e2b45a;
-  --brass-ink: #1d1606;
-  --ivory: #f3efe4;
-  --ebony: #17191a;
-  --tier-grey: #5c5c5c;
+  --text: #14262b;
+  --muted: #526a70;
+  --line: #d6e1e2;
+  --accent: #1d6c75;
+  --band: #1f4a52;
+  --band-light: #2f6a73;
+  --band-deep: #153a41;
+  --on-band: #eef6f5;
+  --on-band-muted: #b4cdcd;
+  --band-line: rgb(238 246 245 / 16%);
+  --sand: #efd3a4;
+  --sand-ink: #2a2012;
+  --ivory: #f4f8f7;
+  --ebony: #1b2b30;
+  --tier-grey: #5c6466;
   --tier-blue: #1a56a8;
-  --tier-green: #1d7034;
+  --tier-green: #1b6e3a;
   --tier-gold: #8a5a00;
-  --sq-light: #ece6d4;
-  --sq-dark: #7c9b80;
-  --sq-marked: rgb(240 198 70 / 62%);
-  --arrow: rgb(196 48 36 / 88%);
-  --shadow: 0 1px 2px rgb(20 30 25 / 8%), 0 8px 24px -12px rgb(20 30 25 / 28%);
-  --shadow-lift: 0 2px 4px rgb(20 30 25 / 10%), 0 22px 40px -18px rgb(20 30 25 / 40%);
+  --sq-light: #e4efed;
+  --sq-dark: #92bcb8;
+  --sq-marked: rgb(239 211 164 / 85%);
+  --sq-last-light: #f1e7c9;
+  --sq-last-dark: #c6c79c;
+  --arrow: rgb(226 104 84 / 92%);
+  --piece-light: #ffffff;
+  --piece-dark: #1f3338;
+  --shadow: 0 1px 2px rgb(20 50 55 / 6%), 0 10px 28px -14px rgb(20 50 55 / 26%);
+  --shadow-lift: 0 2px 4px rgb(20 50 55 / 8%), 0 24px 44px -20px rgb(20 50 55 / 38%);
   --wide: 75rem;
   --gutter: max(5vw, 16px);
   --header: 4.25rem;
-  --serif: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Charter, Georgia, serif;
-  --sans:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-  font-family: var(--sans);
-  line-height: 1.55;
+  --font: "Manrope Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font-family: var(--font);
+  line-height: 1.6;
   color: var(--text);
   background: var(--bg);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e1311;
-    --surface: #161d1a;
-    --text: #e8ebe5;
-    --muted: #a2aca6;
-    --line: #29332e;
-    --accent: #79d3a8;
-    --felt: #0d2e24;
-    --felt-light: #164536;
-    --felt-deep: #071a14;
-    --tier-grey: #a8a8a8;
+    --bg: #0c1a1d;
+    --surface: #132529;
+    --text: #e2eeee;
+    --muted: #9cb3b6;
+    --line: #223a3f;
+    --accent: #84d3cf;
+    --band: #173c43;
+    --band-light: #22545c;
+    --band-deep: #0e2a30;
+    --tier-grey: #aab3b4;
     --tier-blue: #8ab8ff;
     --tier-green: #74cf8c;
     --tier-gold: #f0c24b;
-    --sq-light: #d4cdb9;
-    --sq-dark: #6d8a71;
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 26px -12px rgb(0 0 0 / 70%);
-    --shadow-lift: 0 2px 4px rgb(0 0 0 / 35%), 0 24px 44px -18px rgb(0 0 0 / 85%);
+    --sq-light: #c9dcd9;
+    --sq-dark: #6f9f9b;
+    --sq-last-light: #e3dcbc;
+    --sq-last-dark: #a9b48d;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 28px -14px rgb(0 0 0 / 70%);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 35%), 0 26px 46px -20px rgb(0 0 0 / 85%);
   }
 }
 
-/* The felt bands are dark in both modes, so text on them always takes the light tier colours. */
-.on-felt,
+/* The teal bands are dark in both modes, so text on them always takes the light tier colours. */
+.on-band,
 .masthead,
 .lead-band,
 .faceoff-band,
 .event-band,
 .site-footer {
-  --tier-grey: #b4b4b4;
-  --tier-blue: #9cc4ff;
-  --tier-green: #86dc9d;
-  --tier-gold: #f3c95a;
-  --accent: var(--brass);
-  --muted: var(--on-felt-muted);
-  --line: var(--felt-line);
-  color: var(--on-felt);
+  --tier-grey: #bcc6c7;
+  --tier-blue: #a7cbff;
+  --tier-green: #8fe0a6;
+  --tier-gold: #f3cd6a;
+  --accent: var(--sand);
+  --muted: var(--on-band-muted);
+  --line: var(--band-line);
+  color: var(--on-band);
 }
 
 .tier-grey {
@@ -137,7 +137,7 @@ h3 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--sand);
   outline-offset: 3px;
 }
 
@@ -150,8 +150,9 @@ h3 {
   white-space: nowrap;
 }
 
-/* FELT
-   The green field of every band: light falls from the top left, and a fine grain keeps it from looking flat. */
+/* BANDS
+   The teal field of every band: a soft light from the top left and a second, fainter glow low on the right, like
+   light on calm water. */
 .lead-band,
 .faceoff-band,
 .event-band {
@@ -159,45 +160,33 @@ h3 {
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 90% at 18% 0%, var(--felt-light), transparent 70%),
-    linear-gradient(180deg, var(--felt), var(--felt-deep));
+    radial-gradient(ellipse 60% 80% at 15% 0%, var(--band-light), transparent 70%),
+    radial-gradient(ellipse 50% 70% at 90% 100%, rgb(146 188 184 / 18%), transparent 70%),
+    linear-gradient(180deg, var(--band), var(--band-deep));
 }
 
-.lead-band::before,
-.faceoff-band::before,
-.event-band::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.22;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  pointer-events: none;
-}
-
-/* A large knight drawn faintly into the felt, behind everything else. */
+/* A large knight, the same shape as on the boards, drawn faintly into the band behind everything else. */
 .lead-band::after,
 .event-band::after {
-  content: "♞\FE0E";
+  content: "";
   position: absolute;
-  right: -2rem;
-  bottom: -6rem;
+  right: -3rem;
+  bottom: -5rem;
   z-index: -1;
-  color: rgb(243 239 228 / 5%);
-  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif;
-  font-size: clamp(16rem, 40vw, 34rem);
-  line-height: 1;
+  width: clamp(18rem, 42vw, 36rem);
+  aspect-ratio: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23eef6f5' fill-opacity='0.06' d='M35 80c0-13 5-21 12-28-6 0-11 2-15-1-3-5 1-12 9-19l2-12 7 6c13 0 22 12 20 30-1 10-4 18-4 24Z'/%3E%3C/svg%3E") center / contain no-repeat;
   pointer-events: none;
 }
 
 /* MASTHEAD
-   A slim bar of the deepest green that stays on top: the name with today's date under it, and the two views. */
+   A slim bar of the deepest teal that stays on top: the name with today's date under it, and the two views. */
 .masthead {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--felt-deep) 92%, transparent);
-  border-bottom: 1px solid var(--felt-line);
+  background: color-mix(in srgb, var(--band-deep) 92%, transparent);
+  border-bottom: 1px solid var(--band-line);
   backdrop-filter: blur(10px);
 }
 
@@ -217,7 +206,7 @@ h3 {
   align-items: center;
   gap: 0.7rem;
   min-width: 0;
-  color: var(--on-felt);
+  color: var(--on-band);
   text-decoration: none;
 }
 
@@ -228,17 +217,16 @@ h3 {
 }
 
 .wordmark-name {
-  font-family: var(--serif);
-  font-size: 1.75rem;
-  font-weight: 700;
-  font-variation-settings: "opsz" 72;
-  letter-spacing: -0.02em;
+  font-family: var(--font);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
 .wordmark-date {
   margin-top: 0.2rem;
-  color: var(--on-felt-muted);
+  color: var(--on-band-muted);
   font-size: 0.8rem;
   white-space: nowrap;
 }
@@ -256,7 +244,7 @@ h3 {
 }
 
 .mark-dark {
-  fill: var(--brass);
+  fill: var(--sand);
 }
 
 .site-nav {
@@ -270,7 +258,7 @@ h3 {
   min-height: 44px;
   padding: 0 0.9rem;
   border-radius: 999px;
-  color: var(--on-felt);
+  color: var(--on-band);
   font-size: 0.92rem;
   font-weight: 600;
   text-decoration: none;
@@ -342,9 +330,8 @@ h3 {
   display: block;
   margin-top: 0.9rem;
   color: var(--muted);
-  font-family: var(--serif);
-  font-size: 1rem;
-  font-style: italic;
+  font-family: var(--font);
+  font-size: 0.9rem;
   line-height: 1.4;
 }
 
@@ -354,9 +341,9 @@ h3 {
   font-style: normal;
 }
 
-.on-felt .caption strong,
+.on-band .caption strong,
 .lead-band .caption strong {
-  color: var(--on-felt);
+  color: var(--on-band);
 }
 
 .button {
@@ -367,8 +354,8 @@ h3 {
   padding: 0 1.25rem;
   border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--brass);
-  color: var(--brass-ink);
+  background: var(--sand);
+  color: var(--sand-ink);
   font-size: 0.95rem;
   font-weight: 700;
   text-decoration: none;
@@ -438,7 +425,7 @@ h3 {
 }
 
 /* PLAYERS
-   The names read as a headline in the serif, the winner in bold. Ratings stay small, in the sans. */
+   The names read as a headline, the winner in the heaviest weight. Ratings stay small and light. */
 .players {
   display: inline-flex;
   flex-wrap: wrap;
@@ -453,16 +440,25 @@ h3 {
 }
 
 .player-name {
-  font-weight: 450;
+  font-weight: 500;
 }
 
 strong.player-name {
-  font-weight: 700;
+  font-weight: 800;
+}
+
+/* In the lead headline the names are large, so both take a heavier weight and the winner stays the heaviest. */
+.lead-title .player-name {
+  font-weight: 650;
+}
+
+.lead-title strong.player-name {
+  font-weight: 800;
 }
 
 .rating {
   color: var(--muted);
-  font-family: var(--sans);
+  font-family: var(--font);
   font-size: 0.5em;
   font-weight: 500;
 }
@@ -474,11 +470,13 @@ strong.player-name {
 }
 
 /* BOARD
-   Squares in cream and green, solid pieces outlined in black, the move as a red arrow over its two marked squares. */
+   Squares in mist and sea glass with rounded corners, flat pieces with a fine outline, and the move as a coral arrow
+   over its two squares marked in sand. */
 .board {
   display: block;
   width: 100%;
   aspect-ratio: 1;
+  clip-path: inset(0 round 3%);
 }
 
 .sq-light {
@@ -490,32 +488,64 @@ strong.player-name {
 .sq-marked {
   fill: var(--sq-marked);
 }
+.sq-light.sq-last {
+  fill: var(--sq-last-light);
+}
+.sq-dark.sq-last {
+  fill: var(--sq-last-dark);
+}
 
 .coords text {
-  font-size: 0.2px;
-  fill: rgb(0 0 0 / 55%);
+  font-family: var(--font);
+  font-size: 0.17px;
+  font-weight: 700;
+  fill: rgb(20 50 55 / 55%);
 }
 
-.piece {
-  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif;
-  font-size: 0.82px;
-  stroke-width: 0.03px;
-  paint-order: stroke;
+.piece-body {
+  stroke-width: 3.2;
+  stroke-linejoin: round;
 }
 
-.piece-white {
-  fill: #ffffff;
-  stroke: #1b1b1b;
+.piece-detail {
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
 }
 
-.piece-black {
-  fill: #1b1b1b;
-  stroke: #1b1b1b;
+.piece-eye {
+  stroke: none;
+}
+
+.piece-white .piece-body {
+  fill: var(--piece-light);
+  stroke: var(--piece-dark);
+}
+
+.piece-white .piece-detail {
+  stroke: var(--piece-dark);
+}
+
+.piece-white .piece-eye {
+  fill: var(--piece-dark);
+}
+
+.piece-black .piece-body {
+  fill: var(--piece-dark);
+  stroke: var(--piece-dark);
+}
+
+.piece-black .piece-detail {
+  stroke: var(--piece-light);
+}
+
+.piece-black .piece-eye {
+  fill: var(--piece-light);
 }
 
 .arrow line {
   stroke: var(--arrow);
-  stroke-width: 0.16;
+  stroke-width: 0.15;
   stroke-linecap: round;
 }
 
@@ -524,42 +554,25 @@ strong.player-name {
 }
 
 /* STAGE BOARD
-   A board on a table: a walnut frame with a lit top edge, and a soft shadow cast on the felt beneath it. */
+   The large board of the lead story and the game page: a thin frosted rim around the squares and a soft, wide shadow,
+   so the board floats a little above the band. */
 .stage-board {
-  position: relative;
   display: block;
-}
-
-.stage-board::after {
-  content: "";
-  position: absolute;
-  inset: auto 6% -5% 6%;
-  z-index: -1;
-  height: 12%;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 55%);
-  filter: blur(18px);
 }
 
 .stage-frame {
   display: block;
-  padding: 3.2%;
-  border-radius: 0.6rem;
-  background: linear-gradient(145deg, #7a5436, #4a3020 55%, #2f1e13);
+  padding: 2.2%;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 1.1rem;
+  background: rgb(255 255 255 / 10%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 25%),
-    inset 0 -2px 0 rgb(0 0 0 / 35%),
-    0 2px 3px rgb(0 0 0 / 30%),
-    0 28px 50px -24px rgb(0 0 0 / 80%);
-}
-
-.stage-frame .board {
-  border-radius: 0.15rem;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+    0 2px 6px rgb(0 0 0 / 12%),
+    0 30px 60px -28px rgb(0 0 0 / 60%);
 }
 
 /* LEAD STORY
-   The latest game on the felt: a large headline and the standfirst beside the board of its key moment. */
+   The latest game on the teal band: a large headline and the standfirst beside the board of its key moment. */
 .lead {
   display: grid;
   gap: 2.5rem;
@@ -586,16 +599,15 @@ strong.player-name {
 
 .lead-title {
   margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(2.3rem, 5.2vw, 3.6rem);
-  font-weight: 450;
-  font-variation-settings: "opsz" 72;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-family: var(--font);
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
 
 .lead-title a {
-  color: var(--on-felt);
+  color: var(--on-band);
   text-decoration: none;
 }
 
@@ -614,10 +626,10 @@ strong.player-name {
 .lead-verdict {
   max-width: 36rem;
   margin: 0;
-  color: var(--on-felt);
-  font-family: var(--serif);
-  font-size: clamp(1.15rem, 1.6vw, 1.3rem);
-  line-height: 1.5;
+  color: var(--on-band);
+  font-family: var(--font);
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  line-height: 1.65;
   opacity: 0.92;
 }
 
@@ -627,16 +639,11 @@ strong.player-name {
   margin: 0 auto;
 }
 
-@media (min-width: 56rem) {
-  .lead-figure .stage-board {
-    transform: perspective(1600px) rotateY(-7deg) rotateX(4deg);
-  }
-}
 
 /* MATCH STRIP
    A darker shelf under the lead story or an event name: the tally of the covered games and one tile per game. */
 .match {
-  border-top: 1px solid var(--felt-line);
+  border-top: 1px solid var(--band-line);
   background: rgb(0 0 0 / 22%);
 }
 
@@ -664,12 +671,12 @@ strong.player-name {
   flex-wrap: wrap;
   gap: 0.2rem 1rem;
   margin: 0;
-  color: var(--on-felt-muted);
+  color: var(--on-band-muted);
   font-size: 0.88rem;
 }
 
 .match-heading a {
-  color: var(--on-felt);
+  color: var(--on-band);
   font-weight: 650;
   text-decoration: none;
 }
@@ -706,7 +713,7 @@ strong.player-name {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--on-felt-muted);
+  color: var(--on-band-muted);
   font-size: 0.88rem;
 }
 
@@ -734,11 +741,12 @@ strong.player-name {
 }
 
 .tally dd {
+  letter-spacing: -0.02em;
   margin: 0;
-  color: var(--on-felt);
-  font-family: var(--serif);
+  color: var(--on-band);
+  font-family: var(--font);
   font-size: clamp(1.6rem, 3.4vw, 2.3rem);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.1;
 }
 
@@ -757,7 +765,7 @@ strong.player-name {
   align-items: center;
   gap: 0.3rem;
   min-width: 2.75rem;
-  color: var(--on-felt-muted);
+  color: var(--on-band-muted);
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none;
@@ -786,18 +794,18 @@ strong.player-name {
 
 .tile:hover .tile-face {
   box-shadow:
-    0 0 0 2px var(--brass),
+    0 0 0 2px var(--sand),
     0 6px 12px -6px rgb(0 0 0 / 70%);
 }
 
 .tile[aria-current="page"] {
-  color: var(--brass);
+  color: var(--sand);
 }
 
 .tile[aria-current="page"] .tile-face {
   box-shadow:
-    0 0 0 2px var(--felt-deep),
-    0 0 0 4px var(--brass);
+    0 0 0 2px var(--band-deep),
+    0 0 0 4px var(--sand);
 }
 
 /* PAPER
@@ -815,16 +823,15 @@ strong.player-name {
   margin: 0 0 1.5rem;
   padding-top: 0.9rem;
   border-top: 3px solid var(--text);
-  font-family: var(--serif);
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-  font-weight: 600;
-  font-variation-settings: "opsz" 60;
-  letter-spacing: -0.01em;
+  font-family: var(--font);
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .rule-kicker {
   color: var(--accent);
-  font-family: var(--sans);
+  font-family: var(--font);
   font-size: 0.88rem;
   font-weight: 650;
   letter-spacing: 0;
@@ -846,7 +853,7 @@ strong.player-name {
 }
 
 /* STORIES
-   Each game worth a look is a raised card: the board of its key moment on a strip of felt, then the story. A
+   Each game worth a look is a raised card: the board of its key moment on a wash of sea glass, then the story. A
    must-read game takes two columns, with the board beside the text. */
 .grid {
   display: grid;
@@ -901,17 +908,13 @@ strong.player-name {
   position: relative;
   display: grid;
   place-items: center;
-  padding: 1.4rem 1.4rem 1.6rem;
-  background:
-    radial-gradient(ellipse 80% 90% at 20% 0%, var(--felt-light), transparent 70%),
-    linear-gradient(180deg, var(--felt), var(--felt-deep));
+  padding: 1.5rem 1.4rem;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--sq-dark) 26%, var(--surface)), color-mix(in srgb, var(--sq-dark) 12%, var(--surface)));
 }
 
 .story-board .board {
-  width: min(78%, 13rem);
-  border: 0.35rem solid #4a3020;
-  border-radius: 0.3rem;
-  box-shadow: 0 16px 26px -14px rgb(0 0 0 / 85%);
+  width: min(76%, 13rem);
+  filter: drop-shadow(0 14px 18px rgb(20 50 55 / 22%));
 }
 
 .story-move {
@@ -920,11 +923,11 @@ strong.player-name {
   left: 0.7rem;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: rgb(0 0 0 / 40%);
-  color: var(--on-felt);
-  font-family: var(--serif);
-  font-size: 0.9rem;
-  font-weight: 650;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: var(--shadow);
 }
 
 .story-body {
@@ -937,10 +940,10 @@ strong.player-name {
 }
 
 .story-title {
-  font-family: var(--serif);
-  font-size: 1.4rem;
-  font-variation-settings: "opsz" 36;
-  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-family: var(--font);
+  font-size: 1.2rem;
+  line-height: 1.3;
 }
 
 .story:hover .player-name {
@@ -953,9 +956,9 @@ strong.player-name {
   display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
-  font-family: var(--serif);
-  font-size: 1.05rem;
-  line-height: 1.5;
+  font-family: var(--font);
+  font-size: 0.97rem;
+  line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
   line-clamp: 4;
@@ -974,7 +977,7 @@ strong.player-name {
   font-size: 0.85rem;
 }
 
-/* A must-read story glows faintly in brass. */
+/* A must-read story glows faintly in gold. */
 .story.tier-gold {
   border-color: color-mix(in srgb, var(--tier-gold) 50%, var(--line));
   background: linear-gradient(180deg, color-mix(in srgb, var(--tier-gold) 9%, var(--surface)), var(--surface) 60%);
@@ -1020,8 +1023,8 @@ strong.player-name {
 }
 
 .quiet-title {
-  font-family: var(--serif);
-  font-size: 1.15rem;
+  font-family: var(--font);
+  font-size: 1.05rem;
 }
 
 .quiet time {
@@ -1035,7 +1038,7 @@ strong.player-name {
 }
 
 /* FACE-OFF
-   The top of a game page: White's half in ivory and Black's in ebony, the result in a brass ring between them. */
+   The top of a game page: White's half in ivory and Black's in deep teal, the result in a sand ring between them. */
 .faceoff {
   display: flex;
   flex-direction: column;
@@ -1074,12 +1077,12 @@ strong.player-name {
 }
 
 .side-white {
-  background: linear-gradient(160deg, #fbf8f0, #e4dece);
+  background: linear-gradient(160deg, #ffffff, #dfeceb);
   color: var(--ebony);
 }
 
 .side-black {
-  background: linear-gradient(160deg, #2a2d2f, #111314);
+  background: linear-gradient(160deg, #2b4247, #15262a);
   color: var(--ivory);
 }
 
@@ -1093,12 +1096,19 @@ strong.player-name {
 .side-piece {
   position: absolute;
   right: -0.5rem;
-  bottom: -2.2rem;
-  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif;
-  font-size: 9rem;
-  line-height: 1;
-  opacity: 0.1;
+  bottom: -1.6rem;
+  width: 8.5rem;
+  height: 8.5rem;
+  opacity: 0.12;
   pointer-events: none;
+}
+
+/* The faint king behind each name is drawn as an outline in the text colour, so it shows on either half. */
+.side-piece .piece-body,
+.side-piece .piece-detail {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.5;
 }
 
 .side-black .side-piece {
@@ -1118,8 +1128,8 @@ strong.player-name {
 .side-won-word {
   padding: 0.05rem 0.55rem;
   border-radius: 999px;
-  background: var(--brass);
-  color: var(--brass-ink);
+  background: var(--sand);
+  color: var(--sand-ink);
   font-size: 0.8rem;
 }
 
@@ -1128,16 +1138,15 @@ strong.player-name {
 }
 
 .side-name {
-  font-family: var(--serif);
-  font-size: clamp(1.9rem, 4vw, 2.9rem);
-  font-weight: 500;
-  font-variation-settings: "opsz" 72;
-  letter-spacing: -0.02em;
+  font-family: var(--font);
+  font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.05;
 }
 
 .side-won .side-name {
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .side-rating {
@@ -1154,13 +1163,13 @@ strong.player-name {
   width: 5rem;
   height: 5rem;
   margin: -1rem 0;
-  border: 3px solid var(--brass);
+  border: 3px solid var(--sand);
   border-radius: 50%;
-  background: var(--felt-deep);
-  color: var(--on-felt);
-  font-family: var(--serif);
-  font-size: 1.45rem;
-  font-weight: 700;
+  background: var(--band-deep);
+  color: var(--on-band);
+  font-family: var(--font);
+  font-size: 1.3rem;
+  font-weight: 800;
   white-space: nowrap;
   box-shadow: 0 10px 24px -10px rgb(0 0 0 / 80%);
 }
@@ -1173,18 +1182,19 @@ strong.player-name {
 }
 
 /* VERDICT
-   The standfirst of a game page: the writer's verdict in the italic serif, then its keywords. */
+   The standfirst of a game page: the writer's verdict set large, then its keywords. */
 .verdict {
   max-width: 48rem;
   margin: 0 0 2.5rem;
 }
 
 .verdict p {
+  letter-spacing: -0.01em;
+  font-weight: 500;
   margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
-  font-style: italic;
-  line-height: 1.45;
+  font-family: var(--font);
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  line-height: 1.6;
 }
 
 .keywords {
@@ -1226,19 +1236,19 @@ strong.player-name {
 }
 
 .section h2 {
+  letter-spacing: -0.02em;
   margin: 0.5rem 0 0.75rem;
-  font-family: var(--serif);
-  font-size: clamp(1.5rem, 2.6vw, 1.9rem);
-  font-weight: 600;
-  font-variation-settings: "opsz" 48;
+  font-family: var(--font);
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  font-weight: 700;
 }
 
 .section-body {
   max-width: 40rem;
   margin: 0;
-  font-family: var(--serif);
-  font-size: 1.15rem;
-  line-height: 1.65;
+  font-family: var(--font);
+  font-size: 1.06rem;
+  line-height: 1.75;
 }
 
 .section-kind {
@@ -1257,20 +1267,20 @@ strong.player-name {
   width: 1.9rem;
   height: 1.9rem;
   border-radius: 50%;
-  background: var(--felt);
-  color: var(--on-felt);
+  background: var(--band);
+  color: var(--on-band);
   font-size: 0.85rem;
 }
 
 .section-moment .section-number {
-  background: var(--brass);
-  color: var(--brass-ink);
+  background: var(--sand);
+  color: var(--sand-ink);
 }
 
 .move {
   color: var(--text);
-  font-family: var(--serif);
-  font-size: 1.05rem;
+  font-family: var(--font);
+  font-size: 0.98rem;
   font-weight: 700;
 }
 
@@ -1280,9 +1290,7 @@ strong.player-name {
 }
 
 .section-figure .board {
-  border: 0.4rem solid #4a3020;
-  border-radius: 0.35rem;
-  box-shadow: var(--shadow);
+  filter: drop-shadow(0 14px 22px rgb(20 50 55 / 22%));
 }
 
 .pinned {
@@ -1307,18 +1315,18 @@ strong.player-name {
     padding: 1.4rem 1.6rem 1.6rem;
     border-radius: 0.8rem;
     background:
-      radial-gradient(ellipse 80% 70% at 20% 0%, var(--felt-light), transparent 70%),
-      linear-gradient(180deg, var(--felt), var(--felt-deep));
-    color: var(--on-felt);
+      radial-gradient(ellipse 80% 70% at 20% 0%, var(--band-light), transparent 70%),
+      linear-gradient(180deg, var(--band), var(--band-deep));
+    color: var(--on-band);
     box-shadow: var(--shadow-lift);
   }
 
   .pinned .caption {
-    color: var(--on-felt-muted);
+    color: var(--on-band-muted);
   }
 
   .pinned .caption strong {
-    color: var(--on-felt);
+    color: var(--on-band);
   }
 
   .sections > li {
@@ -1338,9 +1346,9 @@ strong.player-name {
   height: 1.5rem;
   margin-right: 0.5rem;
   border-radius: 50%;
-  background: var(--brass);
-  color: var(--brass-ink);
-  font-family: var(--sans);
+  background: var(--sand);
+  color: var(--sand-ink);
+  font-family: var(--font);
   font-size: 0.78rem;
   font-style: normal;
   font-weight: 700;
@@ -1351,13 +1359,11 @@ strong.player-name {
   margin: 0;
 }
 
-/* The track: a line for the game, a dot where each section falls. */
+/* The track: a line for the game, a dot where each section falls, and a sand tick for the point on the board. */
 .track {
   position: relative;
   height: 2rem;
   margin: 0 0.9rem 1.2rem;
-  padding: 0;
-  list-style: none;
 }
 
 .track::before {
@@ -1365,13 +1371,32 @@ strong.player-name {
   position: absolute;
   inset: 50% 0 auto;
   height: 2px;
-  background: var(--felt-line);
+  background: var(--band-line);
+}
+
+.track ol {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .track li {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
+}
+
+.track-now {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 1.2rem;
+  border-radius: 2px;
+  background: var(--sand);
+  transform: translate(-50%, -50%);
+  transition: left 0.15s ease;
 }
 
 .track-mark {
@@ -1385,19 +1410,142 @@ strong.player-name {
   content: "";
   width: 0.7rem;
   height: 0.7rem;
-  border: 2px solid var(--on-felt-muted);
+  border: 2px solid var(--on-band-muted);
   border-radius: 50%;
-  background: var(--felt-deep);
+  background: var(--band-deep);
   transition: transform 0.2s ease;
 }
 
 .track-mark[aria-current="step"]::after {
-  border-color: var(--brass);
-  background: var(--brass);
+  border-color: var(--sand);
+  background: var(--sand);
   transform: scale(1.35);
 }
 
 /* A link can be long, such as one naming its event, so its button may wrap onto two lines. */
+/* VIEWER
+   Under the pinned board: buttons to step through the game around a count of the moves played, then every move in
+   a short scrolling list, the key moves marked in sand and the move on the board filled in. */
+.pinned .stage-board {
+  width: min(100%, calc(100svh - 25rem));
+  min-width: 16rem;
+  margin: 0 auto;
+}
+
+.viewer-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--band-line);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 8%);
+  color: var(--on-band);
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled) {
+  background: rgb(255 255 255 / 16%);
+}
+
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.step svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viewer-count {
+  min-width: 5.5rem;
+  color: var(--on-band-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 0.25rem;
+  max-height: 8.5rem;
+  margin: 0.9rem 0 0;
+  padding: 0.4rem;
+  overflow-y: auto;
+  border-radius: 0.6rem;
+  background: rgb(0 0 0 / 16%);
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.move-button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.2rem 0.5rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--on-band);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.move-black .move-button {
+  padding-left: 0.5rem;
+}
+
+.move-number {
+  min-width: 2.2rem;
+  color: var(--on-band-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-button:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.move-button.is-key {
+  box-shadow: inset 0 0 0 1.5px var(--sand);
+  color: var(--sand);
+}
+
+.move-button.is-next {
+  background: rgb(239 211 164 / 18%);
+}
+
+.move-button[aria-current="step"] {
+  background: var(--sand);
+  color: var(--sand-ink);
+}
+
+.move-button[aria-current="step"] .move-number {
+  color: var(--sand-ink);
+}
+
 .game-links .button {
   min-width: 0;
   padding-block: 0.5rem;
@@ -1413,17 +1561,6 @@ strong.player-name {
   border-top: 1px solid var(--line);
 }
 
-/* DROP CAP
-   The first section of a game opens with a large initial, as a magazine article does. */
-.sections > li:first-child .section-body::first-letter {
-  float: left;
-  margin: 0.06em 0.12em 0 0;
-  color: var(--accent);
-  font-size: 3.6em;
-  font-weight: 700;
-  line-height: 0.82;
-}
-
 /* EVENT PAGE */
 .event-header {
   display: flex;
@@ -1437,11 +1574,10 @@ strong.player-name {
 .event-header h1 {
   max-width: 50rem;
   margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
-  font-weight: 500;
-  font-variation-settings: "opsz" 72;
-  letter-spacing: -0.02em;
+  font-family: var(--font);
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.05;
 }
 
@@ -1455,27 +1591,28 @@ strong.player-name {
 }
 
 .message h1 {
+  letter-spacing: -0.02em;
   margin: 0 0 0.75rem;
-  font-family: var(--serif);
+  font-family: var(--font);
   font-size: clamp(2rem, 5vw, 2.8rem);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .message p {
   margin: 0 0 1.5rem;
   color: var(--muted);
-  font-family: var(--serif);
-  font-size: 1.15rem;
+  font-family: var(--font);
+  font-size: 1.05rem;
 }
 
 /* READING PROGRESS
-   A thin brass bar on top of a game page fills as the reader scrolls. Browsers without scroll timelines leave it out. */
+   A thin sand bar on top of a game page fills as the reader scrolls. Browsers without scroll timelines leave it out. */
 .read-progress {
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
   height: 3px;
-  background: var(--brass);
+  background: var(--sand);
   transform: scaleX(0);
   transform-origin: 0 50%;
   animation: read-progress linear both;
@@ -1495,12 +1632,12 @@ strong.player-name {
 }
 
 /* FOOTER
-   The deepest green closes every page: what the site is, the events covered, and the rating scale from the best
+   The deepest teal closes every page: what the site is, the events covered, and the rating scale from the best
    down. */
 .site-footer {
   margin-top: auto;
-  background: var(--felt-deep);
-  border-top: 4px solid var(--brass);
+  background: var(--band-deep);
+  border-top: 4px solid var(--sand);
 }
 
 .footer-inner {
@@ -1523,18 +1660,18 @@ strong.player-name {
 
 .footer-mark {
   margin: 0 0 0.75rem;
-  font-family: var(--serif);
+  font-family: var(--font);
   font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .footer-about p:not(.footer-mark) {
   max-width: 38rem;
   margin: 0 0 0.9rem;
-  color: var(--on-felt-muted);
-  font-family: var(--serif);
-  font-size: 1.08rem;
+  color: var(--on-band-muted);
+  font-family: var(--font);
+  font-size: 1rem;
 }
 
 .feed-link {
@@ -1556,7 +1693,7 @@ strong.player-name {
 
 .site-footer h2 {
   margin: 0 0 1rem;
-  color: var(--on-felt);
+  color: var(--on-band);
   font-size: 0.95rem;
   font-weight: 700;
 }
@@ -1565,8 +1702,8 @@ strong.player-name {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: var(--serif);
-  font-size: 1.12rem;
+  font-family: var(--font);
+  font-size: 1rem;
   line-height: 1.9;
 }
 
@@ -1586,7 +1723,7 @@ strong.player-name {
 
 .scale-step p {
   margin: 0.5rem 0 0;
-  color: var(--on-felt-muted);
+  color: var(--on-band-muted);
   font-size: 0.92rem;
 }
 
@@ -1594,8 +1731,8 @@ strong.player-name {
   max-width: calc(var(--wide) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 1.2rem var(--gutter) 2rem;
-  border-top: 1px solid var(--felt-line);
-  color: var(--on-felt-muted);
+  border-top: 1px solid var(--band-line);
+  color: var(--on-band-muted);
   font-size: 0.85rem;
 }
 
@@ -1628,7 +1765,8 @@ strong.player-name {
 @media (prefers-reduced-motion: reduce) {
   .story,
   .sections > li,
-  .track-mark::after {
+  .track-mark::after,
+  .track-now {
     transition: none;
   }
 

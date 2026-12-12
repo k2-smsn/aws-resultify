@@ -3,6 +3,7 @@
 import { Link } from "react-router";
 import type { Game, Player } from "@resultify-aws/shared";
 import { dateLabel, displayName, resultText, timeControlTag, winnerOf } from "../content/format";
+import { PieceShape } from "../board/pieces";
 import { Meter } from "./Meter";
 
 export function FaceOff({ game }: { game: Game }) {
@@ -37,17 +38,12 @@ function FaceOffKicker({ game }: { game: Game }) {
   );
 }
 
-// The text presentation selector keeps phones from drawing the king as an emoji.
-const TEXT_STYLE = "\uFE0E";
-const PIECES = { White: "♔", Black: "♚" } as const;
-
 function PlayerSide({ player, side, won }: { player: Player; side: "White" | "Black"; won: boolean }) {
   return (
     <span className={`side side-${side.toLowerCase()}${won ? " side-won" : ""}`}>
-      <span className="side-piece" aria-hidden="true">
-        {PIECES[side]}
-        {TEXT_STYLE}
-      </span>
+      <svg className="side-piece" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <PieceShape kind="k" white={side === "White"} />
+      </svg>
       <span className="side-label">
         {side}
         {won && <span className="side-won-word">Won</span>}

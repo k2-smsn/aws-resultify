@@ -17,7 +17,7 @@ export function GamePage() {
       <FaceOff game={game} />
       <div className="paper">
         <Verdict game={game} />
-        <GameStory sections={game.sections} />
+        <GameStory sections={game.sections} moves={game.moves} />
         <GameLinks game={game} />
       </div>
     </article>

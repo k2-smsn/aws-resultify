@@ -1,6 +1,7 @@
-// A read-only board drawn in SVG, White at the bottom, with the move shown as an arrow and its two squares marked.
+// A read-only board drawn in SVG, White at the bottom, with flat pieces, with the move shown as an arrow and its two squares marked.
 import { useId } from "react";
 import { boardOf, squarePosition, type Piece, type Square } from "./fen";
+import { PieceShape, type PieceKind } from "./pieces";
 
 interface BoardProps {
   fen: string;
@@ -8,15 +9,17 @@ interface BoardProps {
   label: string;
   // A small board on a game card leaves out the file letters and rank numbers, which would be too small to read.
   coords?: boolean;
+  // The two squares of the last move played, marked lightly. The arrow's squares take the stronger mark.
+  last?: [string, string] | undefined;
 }
 
-export function Board({ fen, arrow, label, coords = true }: BoardProps) {
+export function Board({ fen, arrow, label, coords = true, last }: BoardProps) {
   const markerId = useId();
   const squares = boardOf(fen);
   return (
     <svg className="board" viewBox="0 0 8 8" role="img" aria-label={label}>
       {squares.map((square) => (
-        <SquareCell key={square.name} square={square} marked={arrow?.includes(square.name) ?? false} />
+        <SquareCell key={square.name} square={square} mark={markOf(square.name, arrow, last)} />
       ))}
       {coords && <Coordinates />}
       {squares.map(
@@ -27,10 +30,18 @@ export function Board({ fen, arrow, label, coords = true }: BoardProps) {
   );
 }
 
-function SquareCell({ square, marked }: { square: Square; marked: boolean }) {
+type Mark = "marked" | "last" | undefined;
+
+function markOf(name: string, arrow: [string, string] | undefined, last: [string, string] | undefined): Mark {
+  if (arrow?.includes(name)) return "marked";
+  if (last?.includes(name)) return "last";
+  return undefined;
+}
+
+function SquareCell({ square, mark }: { square: Square; mark: Mark }) {
   const { x, y } = squarePosition(square.name);
   const shade = (x + y) % 2 === 0 ? "light" : "dark";
-  return <rect x={x} y={y} width={1} height={1} className={`sq sq-${shade}${marked ? " sq-marked" : ""}`} />;
+  return <rect x={x} y={y} width={1} height={1} className={`sq sq-${shade}${mark ? ` sq-${mark}` : ""}`} />;
 }
 
 const FILES = "abcdefgh";
@@ -53,25 +64,14 @@ function Coordinates() {
   );
 }
 
-// Every piece uses the solid glyph, filled white or black, so both sides look alike on any font. The text
-// presentation selector keeps phones from drawing the pawn as an emoji.
-const GLYPHS: Record<string, string> = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
-const TEXT_STYLE = "︎";
-
+// A piece is drawn on a 100 by 100 square, so it is scaled down to fill its one square of the board.
 function PieceGlyph({ name, piece }: { name: string; piece: Piece }) {
   const { x, y } = squarePosition(name);
   const white = piece === piece.toUpperCase();
   return (
-    <text
-      x={x + 0.5}
-      y={y + 0.8}
-      textAnchor="middle"
-      className={`piece ${white ? "piece-white" : "piece-black"}`}
-      aria-hidden="true"
-    >
-      {GLYPHS[piece.toLowerCase()]}
-      {TEXT_STYLE}
-    </text>
+    <g transform={`translate(${x} ${y}) scale(0.01)`} aria-hidden="true">
+      <PieceShape kind={piece.toLowerCase() as PieceKind} white={white} />
+    </g>
   );
 }
 
