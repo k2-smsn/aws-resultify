@@ -100,7 +100,7 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  margin: 0.6rem 0 0.7rem;
+  margin: 0.6rem 0 0.4rem;
   color: var(--text);
   font-family: var(--serif);
   font-size: clamp(2.4rem, 7vw, 4rem);
@@ -109,6 +109,17 @@ h2 {
   letter-spacing: -0.03em;
   line-height: 1;
   text-decoration: none;
+}
+
+.masthead-about {
+  max-width: 38rem;
+  margin: 0 auto 0.9rem;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.4;
+  text-wrap: balance;
 }
 
 .brand-mark {

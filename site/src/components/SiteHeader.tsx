@@ -1,5 +1,5 @@
-// The masthead on top of every page: the date and what the site is, the name that leads Home, and the two views of
-// the Home page between two rules.
+// The masthead on top of every page: the date and the events covered, the name that leads Home, a line that says what
+// the site is, and the two views of the Home page between two rules.
 import { Link, useLocation } from "react-router";
 import { localDay, longDate } from "../content/format";
 
@@ -11,12 +11,18 @@ export function SiteHeader() {
       <div className="masthead-inner">
         <p className="masthead-line">
           <time dateTime={localDay(today)}>{longDate(today)}</time>
-          <span className="masthead-motto">Elite international chess, each game read in under 2 minutes</span>
+          <span className="masthead-motto">
+            World Championship · Candidates · World Cup · Tata Steel Masters · Grand Chess Tour
+          </span>
         </p>
         <Link to="/" className="wordmark" aria-label="Resultify, the latest games">
           <BrandMark />
           <span>Resultify</span>
         </Link>
+        <p className="masthead-about">
+          The top games of elite international chess, checked by the Stockfish engine and told in plain words by AI.
+          Each one reads in under 2 minutes.
+        </p>
         <nav className="site-nav" aria-label="Games">
           <Link to="/" className="nav-link" aria-current={view === "latest" ? "page" : undefined}>
             Latest
