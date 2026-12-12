@@ -30,7 +30,8 @@ In plain words, the pipeline works like a small newsroom that prints finished pa
    goes to the dead-letter queue and raises an email alert.
 3. **The publisher prints it.** The table stream starts the publisher when a row becomes `done`. It rebuilds the
    Home index and the event listing as JSON from the table, writes the game and event pages from the site template,
-   and clears CloudFront's copies of what changed. It also runs once a day so old days drop off Home.
+   rebuilds the RSS feed `/feed.xml` of the 30 newest games, and clears CloudFront's copies of what changed. It also
+   runs once a day so old days drop off Home.
 4. **The reader gets static files.** CloudFront serves everything from the site bucket. The React app runs in the
    browser and reads the JSON files. No Lambda runs and no database is read when someone visits: a small CloudFront
    Function only turns `/game/{id}` into `game/{id}.html`.
