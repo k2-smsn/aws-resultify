@@ -37,7 +37,7 @@ export function buildGameFacts(input: FactsInput): GameFacts {
     black: candidate.black,
   });
   return {
-    game: assembleGame(candidate, timeControl, score.tier, sections),
+    game: assembleGame(candidate, { timeControl, tier: score.tier, sections, plies: game.plies }),
     moves: sanMoves(game),
     opening,
     sections,

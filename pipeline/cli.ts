@@ -15,6 +15,8 @@
 // `GAMES_TABLE`, `GAMES_QUEUE_URL` and AWS credentials, such as `AWS_PROFILE=resultify-aws`.
 // `--resummarize local` or `--resummarize aws` writes the summary of every done game again from its game file, so
 // older rows gain new summary fields. On AWS it needs `GAMES_TABLE`, `SITE_BUCKET` and AWS credentials.
+// `--add-moves local` or `--add-moves aws` adds every move to the published file of each done game that has none,
+// from its stored facts. On AWS it needs `GAMES_TABLE`, `DATA_BUCKET`, `SITE_BUCKET` and AWS credentials.
 import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -26,9 +28,10 @@ import type { PipelineStores } from "./src/analyser/process-game";
 import { writeRun } from "./src/analyser/write-run";
 import { config } from "./src/config";
 import { checkEvals } from "./src/engine/check-evals";
-import { plannerDeps, resummarizeStores } from "./src/aws/aws-deps";
+import { pipelineStores, plannerDeps, resummarizeStores } from "./src/aws/aws-deps";
 import { backfill } from "./src/planner/backfill";
 import { dryRun } from "./src/planner/dry-run";
+import { addMoves } from "./src/publish/add-moves";
 import { resummarize } from "./src/publish/resummarize";
 import { siteKeys } from "./src/publish/site-keys";
 import { createLocalStore } from "./src/storage/local-store";
@@ -47,11 +50,12 @@ export async function main(args: string[]): Promise<void> {
   if (options.dry) return dryRun({ days: options.days, all: options.all }, Date.now());
   if (options.backfill) return backfillRun(options);
   if (options.resummarize) return resummarizeRun(options.resummarize);
+  if (options.addMoves) return addMovesRun(options.addMoves);
   if (options.evals) return checkEvals({ pgnPath: options.evals, gameNumber: options.game }, createLocalStore(DATA_ROOT));
   if (options.noAi) return factsRun(analyseOptions(options), localStores());
   if (options.write) return writeRun(options.write.split(","), await publishingStores(), createBedrockModel());
   if (options.round || options.pgn) return analyseRun(analyseOptions(options), await publishingStores(), createBedrockModel());
-  throw new Error("Pass --dry, --backfill <n>, --resummarize <local|aws>, --evals <pgn file>, --round <id>, --pgn <file> or --write <id>.");
+  throw new Error("Pass --dry, --backfill <n>, --resummarize <local|aws>, --add-moves <local|aws>, --evals <pgn file>, --round <id>, --pgn <file> or --write <id>.");
 }
 
 async function backfillRun(options: CliOptions): Promise<void> {
@@ -74,10 +78,22 @@ function resummarizeTarget(target: string) {
   throw new Error(`--resummarize needs local or aws, got ${target}.`);
 }
 
+async function addMovesRun(target: string): Promise<void> {
+  const ids = await addMoves(addMovesTarget(target));
+  console.log(`Added moves to ${ids.length} games: ${ids.join(", ")}`);
+}
+
+function addMovesTarget(target: string) {
+  if (target === "aws") return pipelineStores();
+  if (target === "local") return { ...localStores(), table: createLocalTable(TABLE_FILE) };
+  throw new Error(`--add-moves needs local or aws, got ${target}.`);
+}
+
 interface CliOptions {
   dry: boolean;
   backfill: string | undefined;
   resummarize: string | undefined;
+  addMoves: string | undefined;
   days: number;
   all: boolean;
   evals: string | undefined;
@@ -121,6 +137,7 @@ function readOptions(args: string[]): CliOptions {
       dry: { type: "boolean", default: false },
       backfill: { type: "string" },
       resummarize: { type: "string" },
+      "add-moves": { type: "string" },
       days: { type: "string", default: String(config.dryRunDays) },
       all: { type: "boolean", default: false },
       evals: { type: "string" },
@@ -136,6 +153,7 @@ function readOptions(args: string[]): CliOptions {
     dry: values.dry,
     backfill: values.backfill,
     resummarize: values.resummarize,
+    addMoves: values["add-moves"],
     days: readPositive("--days", values.days),
     all: values.all,
     evals: values.evals,

@@ -31,7 +31,7 @@ export function recentDays(now: Date, count: number): string[] {
 
 // The fields of a game a card needs, with the board of its key moment.
 export function summarize(game: Game): GameSummary {
-  const { sections: _sections, keywords: _keywords, ...summary } = game;
+  const { sections: _sections, keywords: _keywords, moves: _moves, ...summary } = game;
   const key = keyBoardOf(game);
   return key ? { ...summary, key } : summary;
 }
