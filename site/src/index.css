@@ -1400,6 +1400,10 @@ strong.player-name {
 }
 
 .track-mark {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   display: grid;
   place-items: center;
   width: 1.75rem;

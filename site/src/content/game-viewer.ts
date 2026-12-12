@@ -33,6 +33,12 @@ export function pointForMove(sections: Section[], ply: number): number {
   return sections.some((section) => section.ply === ply) ? ply - 1 : ply;
 }
 
+// The section the board is at: the last one whose point has been reached, or the first before any is reached.
+export function sectionAt(sections: Section[], point: number): number {
+  const reached = sections.filter((section) => pointOf(section) <= point).length;
+  return Math.max(0, reached - 1);
+}
+
 export function clampPoint(point: number, moves: GameMove[]): number {
   return Math.min(Math.max(point, 0), moves.length);
 }

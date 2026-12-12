@@ -3,7 +3,7 @@
 // and on the board, and the board jumps to each section as it scrolls into view.
 import { useEffect, useRef } from "react";
 import type { GameMove, Section } from "@resultify-aws/shared";
-import { frameAt, moveNumber, pointForMove, type ViewerFrame } from "../content/game-viewer";
+import { frameAt, moveNumber, pointForMove, pointOf, sectionAt, type ViewerFrame } from "../content/game-viewer";
 import { useViewerPoint } from "../content/use-viewer-point";
 import { GameTrack } from "./GameTrack";
 import { StageBoard } from "./StageBoard";
@@ -20,7 +20,13 @@ export function GameViewer({ moves, sections, active }: GameViewerProps) {
   const frame = frameAt(moves, sections, point);
   return (
     <>
-      <GameTrack sections={sections} active={active} length={moves.length} point={point} />
+      <GameTrack
+        sections={sections}
+        active={sectionAt(sections, point)}
+        length={moves.length}
+        point={point}
+        onPick={(section) => goTo(pointOf(section))}
+      />
       <figure className="pinned-figure">
         <StageBoard fen={frame.fen} arrow={frame.key?.section.arrow} last={frame.last} label={boardLabel(moves, point)} />
         <ViewerCaption frame={frame} moves={moves} point={point} />

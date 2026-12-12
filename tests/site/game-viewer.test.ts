@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameMove, Section } from "../../shared/src/index";
-import { frameAt, moveNumber, pointForMove, START_FEN } from "../../site/src/content/game-viewer";
+import { frameAt, moveNumber, pointForMove, sectionAt, START_FEN } from "../../site/src/content/game-viewer";
 
 const moves: GameMove[] = [
   { san: "e4", uci: "e2e4", fen: "after-1" },
@@ -38,5 +38,13 @@ describe("moveNumber", () => {
   it("numbers White's and Black's moves", () => {
     expect(moveNumber(1)).toBe("1.");
     expect(moveNumber(4)).toBe("2...");
+  });
+});
+
+describe("sectionAt", () => {
+  it("is the last section reached, or the first before any", () => {
+    expect(sectionAt(sections, 0)).toBe(0);
+    expect(sectionAt(sections, 2)).toBe(0);
+    expect(sectionAt([...sections, { ...sections[0]!, ply: 10 }], 9)).toBe(1);
   });
 });
