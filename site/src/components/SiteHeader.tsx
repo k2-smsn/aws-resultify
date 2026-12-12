@@ -1,7 +1,6 @@
-// The masthead on top of every page: the date and the events covered, the name that leads Home, a line that says what
-// the site is, and the two views of the Home page between two rules.
+// The bar on top of every page: the name that leads Home with today's date under it, and the two views of Home. It
+// stays on screen while the page scrolls.
 import { Link, useLocation } from "react-router";
-import { ABOUT_SITE, COVERED_EVENTS } from "../content/coverage";
 import { localDay, longDate } from "../content/format";
 
 export function SiteHeader() {
@@ -10,15 +9,15 @@ export function SiteHeader() {
   return (
     <header className="masthead">
       <div className="masthead-inner">
-        <p className="masthead-line">
-          <time dateTime={localDay(today)}>{longDate(today)}</time>
-          <span className="masthead-motto">{COVERED_EVENTS.join(" · ")}</span>
-        </p>
         <Link to="/" className="wordmark" aria-label="Resultify, the latest games">
           <BrandMark />
-          <span>Resultify</span>
+          <span className="wordmark-text">
+            <span className="wordmark-name">Resultify</span>
+            <time className="wordmark-date" dateTime={localDay(today)}>
+              {longDate(today)}
+            </time>
+          </span>
         </Link>
-        <p className="masthead-about">{ABOUT_SITE}</p>
         <nav className="site-nav" aria-label="Games">
           <Link to="/" className="nav-link" aria-current={view === "latest" ? "page" : undefined}>
             Latest

@@ -6,9 +6,11 @@ interface BoardProps {
   fen: string;
   arrow?: [string, string] | undefined;
   label: string;
+  // A small board on a game card leaves out the file letters and rank numbers, which would be too small to read.
+  coords?: boolean;
 }
 
-export function Board({ fen, arrow, label }: BoardProps) {
+export function Board({ fen, arrow, label, coords = true }: BoardProps) {
   const markerId = useId();
   const squares = boardOf(fen);
   return (
@@ -16,7 +18,7 @@ export function Board({ fen, arrow, label }: BoardProps) {
       {squares.map((square) => (
         <SquareCell key={square.name} square={square} marked={arrow?.includes(square.name) ?? false} />
       ))}
-      <Coordinates />
+      {coords && <Coordinates />}
       {squares.map(
         (square) => square.piece && <PieceGlyph key={square.name} name={square.name} piece={square.piece} />,
       )}
