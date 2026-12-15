@@ -5,9 +5,6 @@ local-content/
 *.tfstate
 *.tfstate.*
 .terraform/
-next.txt
-PLAN.md
-.claude/
 *.tfvars
 !*.tfvars.example
 backend.hcl
