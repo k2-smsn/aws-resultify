@@ -1,7 +1,7 @@
 // Downloads the elite tours that have rounds finished inside the window and keeps the games worth reading.
 // One PGN for the whole tour is fetched instead of one for each round, because Lichess rate limits round downloads
 // after a few dozen requests. A tour Lichess fails to send is listed as a failure instead of stopping the run.
-import type { Player, Result } from "@resultify-aws/shared";
+import { isLichessUrl, isSafeId, type Player, type Result } from "@resultify-aws/shared";
 import { readHeaders, splitPgn, type Headers } from "../chess/pgn";
 import { config } from "../config";
 import { getTour, getTourPgn } from "../lichess/broadcasts";
@@ -68,13 +68,13 @@ function toCandidate(headers: Headers, pgn: string, tour: JudgedTour, round: Lic
   const lichessUrl = headers["GameURL"] ?? headers["Site"] ?? "";
   const white = readPlayer(headers, "White");
   const black = readPlayer(headers, "Black");
-  if (!result || !lichessUrl || !isStandardGame(headers) || hasEnginePlayer(headers)) return undefined;
-  if (!isStrongEnough(white, black)) return undefined;
+  if (!result || !isStandardGame(headers) || hasEnginePlayer(headers)) return undefined;
+  if (!isTrustedSource(lichessUrl, tour) || !isStrongEnough(white, black)) return undefined;
   return {
     gameId: lastPathPart(lichessUrl),
     tourId: tour.id,
     tourName: tour.name,
-    tourUrl: tour.url,
+    tourUrl: isLichessUrl(tour.url) ? tour.url : "",
     roundId: round.id,
     roundName: round.name,
     date: gameDate(round, headers),
@@ -91,6 +91,12 @@ function toCandidate(headers: Headers, pgn: string, tour: JudgedTour, round: Lic
 
 function readResult(tag: string | undefined): Result | undefined {
   return tag === "1-0" || tag === "0-1" || tag === "1/2-1/2" ? tag : undefined;
+}
+
+// The game link must point to Lichess, and the game and tour ids must be safe to use as keys and paths, because
+// broadcast PGN tags are typed by the broadcaster.
+function isTrustedSource(lichessUrl: string, tour: JudgedTour): boolean {
+  return isLichessUrl(lichessUrl) && isSafeId(lastPathPart(lichessUrl)) && isSafeId(tour.id);
 }
 
 function isStandardGame(headers: Headers): boolean {

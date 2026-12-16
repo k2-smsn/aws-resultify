@@ -1,6 +1,7 @@
 // One event: its name on a dark band with the strip of its match when it is one, then its games grouped by stage, the
 // latest stage first, or all in one group when each stage is one game.
 import { useLoaderData } from "react-router";
+import { isLichessUrl } from "@resultify-aws/shared";
 import { eventSections } from "../content/group-stages";
 import type { eventLoader } from "../content/loaders";
 import { matchOf } from "../content/match-view";
@@ -24,7 +25,7 @@ export function EventPage() {
           <h1>{event.name}</h1>
           <p className="byline">
             <Meter tier={event.tier} />
-            {event.lichessUrl && (
+            {isLichessUrl(event.lichessUrl) && (
               <a href={event.lichessUrl} target="_blank" rel="noreferrer">
                 Follow on Lichess
               </a>

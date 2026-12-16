@@ -18,9 +18,34 @@ function record(image: Record<string, { S: string }> | undefined): DynamoDBRecor
 }
 
 describe("queue messages", () => {
-  it("refuses a message without a game id or moves", () => {
-    expect(() => candidateOf(JSON.stringify({ gameId: "a" }))).toThrow(/PGN/);
-    expect(candidateOf(JSON.stringify({ gameId: "a", pgn: "1. e4 *" })).gameId).toBe("a");
+  const good = {
+    gameId: "nTursEhj",
+    tourId: "tour1",
+    tourUrl: "https://lichess.org/broadcast/x/abc",
+    lichessUrl: "https://lichess.org/broadcast/x/round-1/TaN5qxYY/nTursEhj",
+    pgn: "1. e4 *",
+  };
+  const message = (change: Record<string, unknown>) => JSON.stringify({ ...good, ...change });
+
+  it("reads a message with safe ids, moves and Lichess links", () => {
+    expect(candidateOf(message({})).gameId).toBe("nTursEhj");
+    expect(candidateOf(message({ tourUrl: "" })).tourUrl).toBe("");
+  });
+
+  it("refuses a message without moves", () => {
+    expect(() => candidateOf(message({ pgn: undefined }))).toThrow(/PGN/);
+  });
+
+  it("refuses ids that could leave their folder or break a path", () => {
+    expect(() => candidateOf(message({ gameId: "../index" }))).toThrow(/game id/);
+    expect(() => candidateOf(message({ gameId: "a b" }))).toThrow(/game id/);
+    expect(() => candidateOf(message({ tourId: "x/y" }))).toThrow(/tour id/);
+  });
+
+  it("refuses links that are not https Lichess links", () => {
+    expect(() => candidateOf(message({ lichessUrl: "javascript:alert(1)" }))).toThrow(/game link/);
+    expect(() => candidateOf(message({ lichessUrl: "https://lichess.org.evil.example/x" }))).toThrow(/game link/);
+    expect(() => candidateOf(message({ tourUrl: "http://lichess.org/x" }))).toThrow(/event link/);
   });
 });
 

@@ -93,3 +93,28 @@ export interface Index {
   generatedAt: string;
   games: GameSummary[];
 }
+
+// TRUSTED INPUT
+// Game and event ids come from Lichess and become S3 keys, file names and site paths, so only the characters the
+// site's path router accepts are allowed. A Lichess id is 8 letters and digits.
+const SAFE_ID = /^[A-Za-z0-9_-]{1,32}$/;
+
+export function isSafeId(id: unknown): id is string {
+  return typeof id === "string" && SAFE_ID.test(id);
+}
+
+// Links to Lichess are shown to readers, so only an `https` address on lichess.org counts. Anything else, such as a
+// `javascript:` address, is refused.
+export function isLichessUrl(url: unknown): url is string {
+  const parsed = typeof url === "string" ? parseUrl(url) : undefined;
+  return parsed?.protocol === "https:" && parsed.hostname === "lichess.org";
+}
+
+// Undefined when the text is not an address. `URL.canParse` is missing in older Safari, so this catches instead.
+function parseUrl(text: string): URL | undefined {
+  try {
+    return new URL(text);
+  } catch {
+    return undefined;
+  }
+}
