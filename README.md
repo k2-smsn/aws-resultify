@@ -28,7 +28,8 @@ no tracking, and no server work when someone reads a page.
 ## Highlights
 
 - **Event-driven serverless pipeline.** EventBridge Scheduler, Lambda, SQS with a dead-letter queue, DynamoDB
-  Streams, S3 and CloudFront. Nothing runs when nobody reads, and nothing runs between games.
+  Streams, S3 and CloudFront. A visit never starts a server, and Stockfish and Bedrock only run when a new game
+  finishes.
 - **All infrastructure in Terraform.** 49 resources in one stack, remote state in S3 with native locking,
   default tags on everything, and a provider guard that refuses to touch any other AWS account.
 - **No long-lived keys in CI.** GitHub Actions signs in to AWS through OpenID Connect, with a role whose trust
@@ -46,7 +47,7 @@ no tracking, and no server work when someone reads a page.
   function with row-level limits in DynamoDB, and outside data checked before it becomes a key, a path or a link.
 - **Fast from the edge.** Every site file carries its own cache rule, pages stay at CloudFront until a publish or
   deploy clears them, and each page preloads its JSON while the app downloads.
-- **223 unit tests** across the pipeline, the site logic and the CloudFront Function.
+- **235 unit tests** across the pipeline, the site logic and the CloudFront Function.
 
 ## Architecture
 
@@ -146,7 +147,7 @@ How to check each of these on the live site is in [operations](docs/OPERATIONS.m
 
 | Folder | What it holds |
 |---|---|
-| `shared/` | The data contracts the pipeline and the site share (`Game`, `Section`, `EventSummary`, `Index`). |
+| `shared/` | The data contracts the pipeline and the site share (`Game`, `Section`, `EventSummary`, `Index`), and the id and link checks both use. |
 | `pipeline/` | The pipeline: Lichess, elite filter, ranking, chess, engine, facts, writer, publisher, storage, the Lambda handlers in `src/handlers/`, and the local runner `cli.ts`. |
 | `site/` | The React app. Home, Game and Event pages read `/content/*.json`. |
 | `infra/` | Terraform for every AWS resource, and the CloudFront Function. |
@@ -183,14 +184,18 @@ Then `npm run dev` serves the site with the local content at `http://localhost:5
 ```sh
 npm test            # unit tests (Vitest)
 npm run typecheck   # tsc in every workspace
+npx tsc --noEmit    # tsc over the tests
 ```
 
-The [CI workflow](.github/workflows/ci.yml) runs both, builds the site, and checks the Terraform format and
+The [CI workflow](.github/workflows/ci.yml) runs all three, builds the site, and checks the Terraform format and
 configuration on every push and pull request.
 
-The tests cover PGN parsing and move replay, the engine output reader (against a fake UCI engine), fact building
-and moment tagging, ranking, the planner and its input checks, the queue message checks, storage adapters, the publisher's listings, pages, preloads, cache rules and feed, the writer's
-brief and validator, the site's view logic, and the CloudFront path router.
+The tests cover PGN parsing, move replay, SAN and game endings; the engine output reader (against a fake UCI
+engine); winning chances, fact building, moment tagging, opening detection, time controls, stage labels and the
+score; the event allow list and ranking; the Lichess tour listing, the planner, backfill and their input checks; the
+queue message checks; the DynamoDB and local tables; the publisher's listings, pages, preloads, cache rules and feed;
+the writer's brief, move mentions and validator; the shared id and link checks; the site's board, formatting and view
+logic; and the CloudFront path router.
 
 ## Deployment and operations
 
