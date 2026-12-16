@@ -63,10 +63,15 @@ jobs:
           aws s3 cp site/dist/index.html "s3://${{ vars.SITE_BUCKET }}/index.html"
           --content-type "text/html; charset=utf-8" --cache-control "public, max-age=0, must-revalidate, s-maxage=86400"
 
+      # Browsers, crawlers and feed readers ask for the icon at the root, so it cannot carry a hashed name.
+      - name: Upload icon
+        run: >
+          aws s3 cp site/dist/favicon.ico "s3://${{ vars.SITE_BUCKET }}/favicon.ico"
+          --content-type "image/x-icon" --cache-control "public, max-age=86400"
 
       - name: Clear the cached page
         run: >
-          aws cloudfront create-invalidation --distribution-id "${{ vars.DISTRIBUTION_ID }}" --paths "/index.html"
+          aws cloudfront create-invalidation --distribution-id "${{ vars.DISTRIBUTION_ID }}" --paths "/index.html" "/favicon.ico"
 
       # The call waits for the publisher, which may run for 120 seconds. A failed run still answers, so its
       # FunctionError fails the job.

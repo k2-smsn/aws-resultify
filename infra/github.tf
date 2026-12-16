@@ -41,12 +41,17 @@ resource "aws_iam_role" "site_deploy" {
   assume_role_policy = data.aws_iam_policy_document.github_assume[0].json
 }
 
-# The built site is `index.html`, which is also the page template, and the hashed files under `assets/`. Listings,
+# The built site is `index.html`, which is also the page template, `favicon.ico`, which browsers and feed readers ask
+# for at the root, and the hashed files under `assets/`. Listings,
 # game files and pages belong to the publisher, so the role cannot write them.
 data "aws_iam_policy_document" "site_deploy" {
   statement {
-    actions   = ["s3:PutObject"]
-    resources = ["${aws_s3_bucket.site.arn}/index.html", "${aws_s3_bucket.site.arn}/assets/*"]
+    actions = ["s3:PutObject"]
+    resources = [
+      "${aws_s3_bucket.site.arn}/index.html",
+      "${aws_s3_bucket.site.arn}/favicon.ico",
+      "${aws_s3_bucket.site.arn}/assets/*",
+    ]
   }
   statement {
     actions   = ["s3:ListBucket"]
