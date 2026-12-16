@@ -6,6 +6,7 @@ import { Layout } from "./pages/Layout";
 import { HomePage } from "./pages/HomePage";
 import { RouteError } from "./pages/RouteError";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { PageLoading } from "./pages/PageLoading";
 
 export const router = createBrowserRouter([
   {
@@ -13,8 +14,11 @@ export const router = createBrowserRouter([
     ErrorBoundary: RouteError,
     children: [
       {
-        // Errors of a page show inside the frame, so the site name stays on screen.
+        // Errors of a page show inside the frame, so the site name stays on screen. While the first page of a visit
+        // reads its data, the frame shows with an empty page, which also keeps React Router from warning that no
+        // fallback was given.
         ErrorBoundary: RouteError,
+        HydrateFallback: PageLoading,
         children: [
           { index: true, loader: homeLoader, Component: HomePage },
           {
