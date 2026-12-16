@@ -34,6 +34,8 @@ export const ALLOW_LIST: AllowEntry[] = [
   },
   // The main event only. Its Last Chance Qualifiers are open online events.
   { label: "Esports World Cup", pattern: /^Esports World Cup \d{4}\b(?!.*\bQualifier)/i, weight: 75 },
+  // A rapid invitational of eight top players in Barcelona. Anchored to the start, so "Brilliant Move Cup" stays out.
+  { label: "MOVE Cup", pattern: /^MOVE Cup\b/i, weight: 75 },
 ];
 
 // VARIANT RULES

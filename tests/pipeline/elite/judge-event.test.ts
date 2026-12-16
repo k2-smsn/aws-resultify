@@ -25,6 +25,8 @@ describe("judgeEvent allow list", () => {
     ["Esports World Cup 2026 | Group Stage | A", "Esports World Cup"],
     ["Esports World Cup 2025 | Group A", "Esports World Cup"],
     ["Esports World Cup 2026 | Play-in", "Esports World Cup"],
+    ["MOVE Cup 2027", "MOVE Cup"],
+    ["MOVE Cup 2027 | Knockout", "MOVE Cup"],
   ])("lets %s in", (name, label) => {
     expect(reasonOf(name)).toBe(`in: allow list: ${label}`);
   });
@@ -47,6 +49,7 @@ describe("judgeEvent look-alikes", () => {
     "Total Chess World Championship Tour Pilot 2026 | Finals",
     "Esports World Cup 2026 | Last Chance Qualifier A",
     "Esports World Cup 2025 | Last Chance Qualifier Playoffs",
+    "Brilliant Move Cup Tournament A 2026",
     "FIDE World Cup Cadets 2025 | Open under 10 FINAL",
     "Maurizzi vs Grebnev | FIDE World Cup Qualification Match",
     "Tata Steel Chess 2026 | Challengers",
