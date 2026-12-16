@@ -55,12 +55,14 @@ jobs:
           aws s3 sync site/dist/assets "s3://${{ vars.SITE_BUCKET }}/assets"
           --cache-control "public, max-age=31536000, immutable"
 
-      # The page is checked on every visit, so a deploy shows at once. The publisher also reads it as the template
+      # Browsers check the page on every visit, so a deploy shows at once. CloudFront keeps its copy, because the
+      # next step clears it, so a visit does not wait on the bucket. The publisher also reads the page as the template
       # of game and event pages.
       - name: Upload page
         run: >
           aws s3 cp site/dist/index.html "s3://${{ vars.SITE_BUCKET }}/index.html"
-          --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+          --content-type "text/html; charset=utf-8" --cache-control "public, max-age=0, must-revalidate, s-maxage=86400"
+
 
       - name: Clear the cached page
         run: >

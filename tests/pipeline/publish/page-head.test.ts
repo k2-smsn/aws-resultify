@@ -28,6 +28,14 @@ describe("gamePage", () => {
     expect(html).toContain('content="A &quot;quiet&quot; &lt;draw&gt; &amp; more."');
   });
 
+  it("preloads the game file in place of the Home listing", () => {
+    const withListing = TEMPLATE.replace("</head>", `  <link rel="preload" href="/content/index.json" as="fetch" crossorigin />\n  </head>`);
+    const html = gamePage(withListing, summary("a"));
+    expect(html).toContain('<link rel="preload" href="/content/games/a.json" as="fetch" crossorigin />');
+    expect(html).not.toContain("/content/index.json");
+    expect(gamePage(TEMPLATE, summary("a"))).toContain('href="/content/games/a.json"');
+  });
+
   it("refuses a template without a title", () => {
     expect(() => gamePage("<html><head></head></html>", summary("a"))).toThrow(/title/);
   });
@@ -38,5 +46,6 @@ describe("eventPage", () => {
     const html = eventPage(TEMPLATE, { id: "wch", name: "FIDE World Championship 2026", lichessUrl: "", tier: "blue", games: [summary("a")] });
     expect(html).toContain("<title>FIDE World Championship 2026 | Resultify</title>");
     expect(html).toContain("1 game from FIDE World Championship 2026");
+    expect(html).toContain('<link rel="preload" href="/content/events/wch.json" as="fetch" crossorigin />');
   });
 });

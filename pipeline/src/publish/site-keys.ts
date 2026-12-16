@@ -15,3 +15,18 @@ export const siteKeys = {
 export function pathOf(key: string): string {
   return `/${key}`;
 }
+
+// How long browsers and CloudFront may keep each file of the site bucket. Listings and the feed change with every
+// publish, so browsers keep them a minute, as CloudFront's listings policy does. A game file is written once, so
+// browsers keep it five minutes. Pages are checked by the browser on every visit but kept at the edge, because the
+// publisher clears CloudFront's copy whenever it rewrites them.
+const LISTING_CACHE = "public, max-age=60";
+const GAME_FILE_CACHE = "public, max-age=300, s-maxage=86400";
+const PAGE_CACHE = "public, max-age=0, must-revalidate, s-maxage=86400";
+
+export function siteCacheControl(key: string): string | undefined {
+  if (key === siteKeys.index || key === siteKeys.feed || key.startsWith("content/events/")) return LISTING_CACHE;
+  if (key.startsWith("content/games/")) return GAME_FILE_CACHE;
+  if (key.startsWith("game/") || key.startsWith("event/")) return PAGE_CACHE;
+  return undefined;
+}
