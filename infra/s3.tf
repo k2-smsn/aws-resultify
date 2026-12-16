@@ -62,6 +62,23 @@ data "aws_iam_policy_document" "site" {
       values   = [aws_cloudfront_distribution.site.arn]
     }
   }
+
+  # Every request must use TLS, even one signed by a role of this account.
+  statement {
+    sid       = "DenyPlainHttp"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.site.arn, "${aws_s3_bucket.site.arn}/*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
 }
 
 resource "aws_s3_bucket_policy" "site" {
@@ -98,4 +115,29 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "data" {
       sse_algorithm = "AES256"
     }
   }
+}
+
+# Only TLS requests reach the data bucket. The Lambda roles grant the rest.
+data "aws_iam_policy_document" "data" {
+  statement {
+    sid       = "DenyPlainHttp"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.data.arn, "${aws_s3_bucket.data.arn}/*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "data" {
+  bucket     = aws_s3_bucket.data.id
+  policy     = data.aws_iam_policy_document.data.json
+  depends_on = [aws_s3_bucket_public_access_block.data]
 }

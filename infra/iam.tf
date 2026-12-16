@@ -68,7 +68,8 @@ resource "aws_iam_role_policy" "planner" {
 # ANALYSER
 # Takes games from the queue, reads and writes the engine caches and facts, writes game files to the site, records
 # the outcome in the table and calls the writer's model. Listing the data bucket lets a missing cache read as missing
-# instead of as Access Denied.
+# instead of as Access Denied. It may write only game rows, never the planner's run state, which DynamoDB checks
+# against the partition key of each item.
 data "aws_iam_policy_document" "analyser" {
   statement {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
@@ -93,6 +94,11 @@ data "aws_iam_policy_document" "analyser" {
   statement {
     actions   = ["dynamodb:PutItem"]
     resources = [aws_dynamodb_table.games.arn]
+    condition {
+      test     = "ForAllValues:StringLike"
+      variable = "dynamodb:LeadingKeys"
+      values   = ["GAME#*"]
+    }
   }
   statement {
     actions = ["bedrock:InvokeModel"]
