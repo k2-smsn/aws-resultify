@@ -21,10 +21,12 @@ async function readPagesBackTo(since: number): Promise<TopPage[]> {
   return pages;
 }
 
+// The past list is only roughly in order: a tour that finished days ago can sit among ones that finished today. So
+// one old entry does not end the search. It ends at the first page with nothing inside the window.
 function hasOlderPages(page: TopPage, since: number): boolean {
   const results = page.past.currentPageResults;
-  const oldest = Math.min(...results.map(lastActivity));
-  return page.past.nextPage !== null && results.length > 0 && oldest >= since;
+  const newest = Math.max(...results.map(lastActivity));
+  return page.past.nextPage !== null && results.length > 0 && newest >= since;
 }
 
 function collectEntries(pages: TopPage[]): TopEntry[] {
