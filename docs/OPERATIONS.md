@@ -59,8 +59,9 @@ npm run pipeline -- --add-moves aws     # add every move to game files that have
 ```
 
 On AWS, `--resummarize` needs `GAMES_TABLE` and `SITE_BUCKET`, and `--add-moves` needs `GAMES_TABLE`,
-`DATA_BUCKET` and `SITE_BUCKET`, all from the Terraform outputs. The publisher never clears CloudFront's copies of
-game files, so after rewriting them run:
+`DATA_BUCKET` and `SITE_BUCKET`, all from the Terraform outputs. Every write to the site bucket carries the cache
+rule of its key (`siteCacheControl` in `pipeline/src/publish/site-keys.ts`). The publisher never clears CloudFront's
+copies of game files, so after rewriting them run:
 
 ```sh
 aws cloudfront create-invalidation --distribution-id <distribution_id> --paths "/content/games/*"
@@ -70,6 +71,52 @@ To rewrite every game and event page on the current site build, as the deploy wo
 
 ```sh
 aws lambda invoke --function-name resultify-aws-publisher --cli-binary-format raw-in-base64-out --payload '{"republishAll":true}' republish.json
+```
+
+## Security and caching checks
+
+The response headers, the bucket policies and the roles are all in Terraform, so `terraform plan` showing no changes
+means the live setup matches the code. These commands check the result from the outside.
+
+The security headers and cache rules of the site, where every page should show `Content-Security-Policy`,
+`X-Frame-Options: DENY` and `Strict-Transport-Security`, and a second request should be a `Hit`:
+
+```sh
+curl -sI https://<site_domain>/ | grep -iE "content-security|x-frame|strict-transport|cache-control|x-cache"
+curl -sI https://<site_domain>/content/index.json | grep -iE "cache-control|x-cache"
+```
+
+The buckets refuse plain HTTP, even for an administrator, and give nothing to a direct public request:
+
+```sh
+aws s3api list-objects-v2 --bucket <site_bucket> --max-items 1 --endpoint-url http://s3.<region>.amazonaws.com
+curl -s -o /dev/null -w "%{http_code}\n" https://<site_bucket>.s3.<region>.amazonaws.com/index.html
+```
+
+The first answers Access Denied with an explicit deny in a resource-based policy, and the second answers 403.
+
+The policy simulator cannot read the Organization's service control policies from a member account, so
+`simulate-principal-policy` denies everything there. Test a role's own policy document instead, such as the analyser
+writing a game row (allowed) and the run state row (denied):
+
+```sh
+POLICY=$(aws iam get-role-policy --role-name resultify-aws-analyser --policy-name analyser --query PolicyDocument --output json | jq -c .)
+aws iam simulate-custom-policy --policy-input-list "$POLICY" --action-names dynamodb:PutItem \
+  --resource-arns <games_table_arn> \
+  --context-entries "ContextKeyName=dynamodb:LeadingKeys,ContextKeyValues=RUN#state,ContextKeyType=stringList"
+```
+
+A new outside source for the site, such as a font host or an analytics script, is blocked by the content security
+policy until it is added to `aws_cloudfront_response_headers_policy.security` in `infra/cloudfront.tf`. A blocked
+source shows as an error in the browser console.
+
+Site files written before cache rules existed have none. To give the game files theirs without changing their
+content, copy them onto themselves with new metadata, then clear CloudFront's copies:
+
+```sh
+aws s3 cp s3://<site_bucket>/content/games/ s3://<site_bucket>/content/games/ --recursive --metadata-directive REPLACE \
+  --content-type "application/json; charset=utf-8" --cache-control "public, max-age=300, s-maxage=86400"
+aws cloudfront create-invalidation --distribution-id <distribution_id> --paths "/content/games/*"
 ```
 
 ## Measuring a run

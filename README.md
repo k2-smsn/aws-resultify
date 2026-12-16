@@ -29,7 +29,7 @@ no tracking, and no server work when someone reads a page.
 
 - **Event-driven serverless pipeline.** EventBridge Scheduler, Lambda, SQS with a dead-letter queue, DynamoDB
   Streams, S3 and CloudFront. Nothing runs when nobody reads, and nothing runs between games.
-- **All infrastructure in Terraform.** 47 resources in one stack, remote state in S3 with native locking,
+- **All infrastructure in Terraform.** 49 resources in one stack, remote state in S3 with native locking,
   default tags on everything, and a provider guard that refuses to touch any other AWS account.
 - **No long-lived keys in CI.** GitHub Actions signs in to AWS through OpenID Connect, with a role whose trust
   policy names the repository by its numeric ids and whose permissions only cover the site upload.
@@ -42,7 +42,11 @@ no tracking, and no server work when someone reads a page.
 - **Observability and cost control.** Error alarms on every function, alarms for the dead-letter queue and for
   games waiting too long, an account budget with forecast alerts, and Logs Insights queries for the time, memory
   and Bedrock tokens of each game.
-- **211 unit tests** across the pipeline, the site logic and the CloudFront Function.
+- **Locked down by default.** A strict content security policy, private TLS-only buckets, one narrow role per
+  function with row-level limits in DynamoDB, and outside data checked before it becomes a key, a path or a link.
+- **Fast from the edge.** Every site file carries its own cache rule, pages stay at CloudFront until a publish or
+  deploy clears them, and each page preloads its JSON while the app downloads.
+- **223 unit tests** across the pipeline, the site logic and the CloudFront Function.
 
 ## Architecture
 
@@ -99,6 +103,7 @@ Two things change the site, and both deploy on their own:
 | Decision | Why | Trade-off |
 |---|---|---|
 | Static site served from S3 and CloudFront | Readers only touch cached files, so traffic costs almost nothing and pages are fast | A page changes only when the publisher writes it again |
+| Cache rules per file, cleared on change | Listings live a minute, game files five minutes in the browser, and pages stay at the edge until the publisher or a deploy clears them, so a visit rarely waits on the bucket | Every writer of the site bucket must clear what it rewrites |
 | SQS between the planner and the analyser | Each game is retried on its own, failures land in a dead-letter queue, and concurrency is capped at the trigger | One more moving part than calling the analyser directly |
 | DynamoDB Streams start the publisher | Publishing follows the data: a row that becomes `done` is enough, with no extra call | Stream records expire after 24 hours, so a long outage needs a manual republish |
 | One publisher at a time, listings rebuilt from the table | No two publishes race, and any missed publish heals on the next | A full rebuild on every publish, cheap at this scale |
@@ -107,6 +112,24 @@ Two things change the site, and both deploy on their own:
 | Text validated against the facts | Language models can invent moves, and a wrong move is the worst mistake a chess article can make | A rejected draft costs a second model call |
 | An allow list of events and a rating floor | The site is news about the top games, so freshness matters more than coverage | New events are added by hand |
 | OpenID Connect for GitHub Actions | No AWS key is stored anywhere, and the role only trusts this repository's `main` branch | One-time setup of the provider and the repository ids |
+| A strict content security policy | Pages run only their own scripts and read only their own JSON, and no other site may frame them | Any new outside source, such as a font host, needs a change to the policy |
+| Outside data checked where it enters | Lichess ids become S3 keys and paths, and Lichess links reach readers, so both are checked in the planner, again on the queue, and links once more in the site | A game with a malformed tag is skipped instead of published |
+
+## Security
+
+- No public endpoint besides the site: the buckets are private, only the CloudFront distribution may read the site
+  bucket, both buckets refuse requests without TLS, and the Lambdas have no URLs.
+- Every Lambda has its own role with only the actions and resources it uses. The analyser may write only game rows,
+  checked by DynamoDB on the partition key (`dynamodb:LeadingKeys`), never the planner's run state.
+- CloudFront sends a content security policy, `X-Frame-Options: DENY`, HSTS, `nosniff`, a referrer policy and a
+  permissions policy, and strips the headers that name the origin.
+- The site has no forms, accounts or cookies. The model's text is rendered as text, never as HTML, and page heads and
+  the RSS feed escape every value.
+- Lichess ids and links are checked in the planner, again when the analyser reads the queue, and links once more in
+  the site, so a malformed broadcast tag can never become an S3 key, a path outside its folder or a `javascript:` link.
+- GitHub Actions are pinned to commit ids, CI checks every push, and the deploy role signs in through OpenID Connect.
+
+How to check each of these on the live site is in [operations](docs/OPERATIONS.md#security-and-caching-checks).
 
 ## Tech stack
 
@@ -166,7 +189,7 @@ The [CI workflow](.github/workflows/ci.yml) runs both, builds the site, and chec
 configuration on every push and pull request.
 
 The tests cover PGN parsing and move replay, the engine output reader (against a fake UCI engine), fact building
-and moment tagging, ranking, the planner, storage adapters, the publisher's listings, pages and feed, the writer's
+and moment tagging, ranking, the planner and its input checks, the queue message checks, storage adapters, the publisher's listings, pages, preloads, cache rules and feed, the writer's
 brief and validator, the site's view logic, and the CloudFront path router.
 
 ## Deployment and operations

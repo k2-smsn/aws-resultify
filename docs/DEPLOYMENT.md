@@ -70,14 +70,16 @@ The same upload by hand:
 ```sh
 npm run build --workspace site
 aws s3 sync site/dist/assets s3://<site_bucket>/assets --cache-control "public, max-age=31536000, immutable"
-aws s3 cp site/dist/index.html s3://<site_bucket>/index.html --content-type "text/html; charset=utf-8" --cache-control "no-cache"
-aws cloudfront create-invalidation --distribution-id <distribution_id> --paths /index.html
+aws s3 cp site/dist/index.html s3://<site_bucket>/index.html --content-type "text/html; charset=utf-8" --cache-control "public, max-age=0, must-revalidate, s-maxage=86400"
+aws s3 cp site/dist/favicon.ico s3://<site_bucket>/favicon.ico --content-type "image/x-icon" --cache-control "public, max-age=86400"
+aws cloudfront create-invalidation --distribution-id <distribution_id> --paths /index.html /favicon.ico
 aws lambda invoke --function-name resultify-aws-publisher --cli-binary-format raw-in-base64-out --payload '{"republishAll":true}' republish.json
 ```
 
-Old files under `assets/` are never deleted, because a page opened before a deploy may still ask for them. The site
-has no other files today. A file added to `site/public` would need its own upload and a matching permission in
-`infra/github.tf`.
+Old files under `assets/` are never deleted, because a page opened before a deploy may still ask for them. Besides
+`index.html` and `assets/`, the site has one root file, `favicon.ico`, from `site/public`. Any other file added to
+`site/public` would need its own upload and a matching permission in `infra/github.tf`. Other icons are imported
+from `site/src/icons`, so they get hashed names under `assets/`.
 
 The publisher reads `index.html` from the bucket as the template of every game and event page, so the site must be
 uploaded before the first game is published.
