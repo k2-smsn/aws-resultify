@@ -33,6 +33,16 @@ describe("classifyTimeControl", () => {
     expect(classify("180+2", undefined, "Round 1", plies(7198, 7195))).toBe("classical");
   });
 
+  it("lets the first clocks overrule a category that is too slow", () => {
+    expect(classify("600", "standard", "Round 1", plies(598, 598))).toBe("blitz");
+    expect(classify("900+10", "standard", "Round 1", plies(898, 899))).toBe("rapid");
+  });
+
+  it("keeps the category when the clocks show a slower game", () => {
+    expect(classify(undefined, "rapid", "Round 1", plies(7198, 7195))).toBe("rapid");
+    expect(classify("5400+30", "standard", "Round 1", plies(5428, 5425))).toBe("classical");
+  });
+
   it("finds armageddon in the round name", () => {
     expect(classify("5+3", "blitz", "Final | Armageddon")).toBe("armageddon");
   });

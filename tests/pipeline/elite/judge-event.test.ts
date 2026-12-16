@@ -21,6 +21,10 @@ describe("judgeEvent allow list", () => {
     ["GCT: Saint Louis Rapid & Blitz 2026 | Blitz", "Grand Chess Tour"],
     ["2026 Grand Chess Tour Finals | Semifinals", "Grand Chess Tour"],
     ["Sinquefield Cup | Grand Chess Tour 2022", "Grand Chess Tour"],
+    ["Esports World Cup 2026 | Playoffs", "Esports World Cup"],
+    ["Esports World Cup 2026 | Group Stage | A", "Esports World Cup"],
+    ["Esports World Cup 2025 | Group A", "Esports World Cup"],
+    ["Esports World Cup 2026 | Play-in", "Esports World Cup"],
   ])("lets %s in", (name, label) => {
     expect(reasonOf(name)).toBe(`in: allow list: ${label}`);
   });
@@ -41,7 +45,8 @@ describe("judgeEvent look-alikes", () => {
     "Race to Candidates 2023 | Chartres",
     "4th FIDE World Championship for People with Disabilities",
     "Total Chess World Championship Tour Pilot 2026 | Finals",
-    "Esports World Cup 2026 | Playoffs",
+    "Esports World Cup 2026 | Last Chance Qualifier A",
+    "Esports World Cup 2025 | Last Chance Qualifier Playoffs",
     "FIDE World Cup Cadets 2025 | Open under 10 FINAL",
     "Maurizzi vs Grebnev | FIDE World Cup Qualification Match",
     "Tata Steel Chess 2026 | Challengers",

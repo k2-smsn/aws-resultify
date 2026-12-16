@@ -12,14 +12,33 @@ export interface TimeControlInput {
   plies: Ply[];
 }
 
-// A game with no hint at all counts as classical, the usual format of the allowed events.
+// A game with no hint at all counts as classical, the usual format of the allowed events. The clocks of the game
+// overrule the category when they show a faster game, because some online events, such as the Esports World Cup,
+// are listed as standard although they are played at 10 minutes.
 export function classifyTimeControl(input: TimeControlInput): TimeControl {
   if (isArmageddon(input)) return "armageddon";
+  const category = fromFideCategory(input.fideTc);
+  if (category !== undefined) return fasterOf(category, fromClocks(input));
   const estimate = estimateSeconds(input.tag, input.plies);
-  return fromFideCategory(input.fideTc) ?? (estimate === undefined ? "classical" : fromEstimate(estimate));
+  return estimate === undefined ? "classical" : fromEstimate(estimate);
 }
 
 const FIDE_CATEGORIES: Record<string, TimeControl> = { standard: "classical", rapid: "rapid", blitz: "blitz" };
+
+// Slowest first.
+const SPEEDS: TimeControl[] = ["classical", "rapid", "blitz"];
+
+function fasterOf(category: TimeControl, clocked: TimeControl | undefined): TimeControl {
+  if (clocked === undefined) return category;
+  return SPEEDS.indexOf(clocked) > SPEEDS.indexOf(category) ? clocked : category;
+}
+
+// The speed the first clocks show, with the increment of the tag. Undefined when the game has no clocks.
+function fromClocks(input: TimeControlInput): TimeControl | undefined {
+  const increment = parseTag(input.tag)?.increment ?? 0;
+  const base = baseFromClocks(input.plies, increment);
+  return base === undefined ? undefined : fromEstimate(base + config.facts.estimateMoves * increment);
+}
 
 function isArmageddon(input: TimeControlInput): boolean {
   return /armageddon/i.test(input.roundName) || /armageddon/i.test(input.tag ?? "");

@@ -1,5 +1,6 @@
 // The lists behind the elite filter. Every pattern is matched against the full Lichess tour name, such as
-// "FIDE World Chess Championship 2026", "Tata Steel Chess 2026 | Masters" or "GCT: Sinquefield Cup 2026".
+// "FIDE World Chess Championship 2026", "Tata Steel Chess 2026 | Masters", "GCT: Sinquefield Cup 2026" or
+// "Esports World Cup 2026 | Playoffs".
 // Patterns are anchored to the way Lichess names each event, so look-alikes such as "Amelia Grand Chess Tour",
 // "FIDE World Cup Cadets" or "German Championship Candidates" stay out.
 
@@ -31,6 +32,8 @@ export const ALLOW_LIST: AllowEntry[] = [
     pattern: /^GCT:|^\d{4} Grand Chess Tour\b|\| Grand Chess Tour \d{4}$/i,
     weight: 80,
   },
+  // The main event only. Its Last Chance Qualifiers are open online events.
+  { label: "Esports World Cup", pattern: /^Esports World Cup \d{4}\b(?!.*\bQualifier)/i, weight: 75 },
 ];
 
 // VARIANT RULES
