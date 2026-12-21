@@ -36,6 +36,13 @@ export const ALLOW_LIST: AllowEntry[] = [
   { label: "Esports World Cup", pattern: /^Esports World Cup \d{4}\b(?!.*\bQualifier)/i, weight: 75 },
   // A rapid invitational of eight top players in Barcelona. Anchored to the start, so "Brilliant Move Cup" stays out.
   { label: "MOVE Cup", pattern: /^MOVE Cup\b/i, weight: 75 },
+  // Chess.com's knockout of top players, relayed on Lichess for some rounds. Its qualifiers are open online events,
+  // and the women's and junior editions start with other words, so the anchor keeps them out.
+  {
+    label: "Speed Chess Championship",
+    pattern: /^Chess\.com Speed Chess Championship \d{4}\b(?!.*\bQualifier)/i,
+    weight: 75,
+  },
 ];
 
 // VARIANT RULES

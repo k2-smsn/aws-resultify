@@ -47,7 +47,7 @@ no tracking, and no server work when someone reads a page.
   function with row-level limits in DynamoDB, and outside data checked before it becomes a key, a path or a link.
 - **Fast from the edge.** Every site file carries its own cache rule, pages stay at CloudFront until a publish or
   deploy clears them, and each page preloads its JSON while the app downloads.
-- **235 unit tests** across the pipeline, the site logic and the CloudFront Function.
+- **241 unit tests** across the pipeline, the site logic and the CloudFront Function.
 
 ## Architecture
 
