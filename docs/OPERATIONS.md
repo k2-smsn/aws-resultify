@@ -31,7 +31,7 @@ All alarms email the address in `terraform.tfvars` through one SNS topic.
 | `resultify-aws-games-dlq` | A game failed twice and is in the dead-letter queue. |
 | `resultify-aws-games-waiting` | A game has waited over an hour, so the analyser is stuck or cannot start. |
 | `resultify-aws-analyser-errors` | The analyser failed. |
-| `resultify-aws-planner-errors` | The planner failed three hours in a row. One failed run only means Lichess did not answer. |
+| `resultify-aws-planner-errors` | No planner run has worked for three hours, or the planner has stopped running. One failed run only means Lichess did not answer. |
 | `resultify-aws-publisher-errors` | The publisher failed. |
 
 A game that fails twice is marked `failed` in the table with the error. The message holds the whole game, so after
