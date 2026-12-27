@@ -26,6 +26,12 @@ export const ALLOW_LIST: AllowEntry[] = [
   },
   { label: "Candidates", pattern: /^FIDE Candidates\b(?!.*\bWomen)/i, weight: 95 },
   { label: "World Cup", pattern: /^FIDE World Cup \d{4}\b/i, weight: 90 },
+  // The open sections only. The team and youth championships put other words before "Championships", so they stay out.
+  {
+    label: "World Rapid & Blitz",
+    pattern: /^FIDE World Rapid & Blitz Championships \d{4}\b(?!.*\bWomen)/i,
+    weight: 85,
+  },
   { label: "Tata Steel Masters", pattern: /^Tata Steel Chess \d{4}\b.*\bMasters\b/i, weight: 80 },
   {
     label: "Grand Chess Tour",

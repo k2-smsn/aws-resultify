@@ -7,8 +7,12 @@ export const COVERED_EVENTS = [
   "World Championship",
   "Candidates",
   "World Cup",
+  "World Rapid & Blitz",
   "Tata Steel Masters",
   "Grand Chess Tour",
+  "Esports World Cup",
+  "MOVE Cup",
+  "Speed Chess Championship",
 ] as const;
 
 export const ABOUT_SITE =
