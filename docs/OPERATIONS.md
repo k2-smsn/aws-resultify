@@ -16,11 +16,15 @@ Queue the newest elite games of the last few days that the table does not have y
 GAMES_TABLE=<table> GAMES_QUEUE_URL=<url> npm run pipeline -- --backfill 5 --days 3
 ```
 
-Set or change the optional Lichess token (the parameter holds `none` until then):
+Set or change the optional Lichess token (the parameter holds `none` until then). Create it on lichess.org with only
+the `study:read` scope, because Lichess refuses to show a broadcast to a token without it:
 
 ```sh
 aws ssm put-parameter --name /resultify-aws/lichess-token --type SecureString --overwrite --value <token>
 ```
+
+When Lichess refuses the token, the planner reads the page without it and logs `trying without it`. Runs keep working,
+but at the lower rate limit, so replace the token.
 
 ## Failures and alarms
 

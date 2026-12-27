@@ -25,17 +25,30 @@ export async function explorerJson<T>(path: string): Promise<T> {
 }
 
 async function requestText(baseUrl: string, path: string, accept: string): Promise<string> {
-  const response = await fetchWithRateLimit(`${baseUrl}${path}`, buildHeaders(accept));
+  const response = await fetchWithOptionalToken(`${baseUrl}${path}`, accept);
   await throwUnlessOk(response, path);
   return response.text();
 }
 
-// A token is optional. It only raises the rate limit.
-function buildHeaders(accept: string): Record<string, string> {
-  const headers: Record<string, string> = { Accept: accept, "User-Agent": config.lichess.userAgent };
+// A token is optional. It only raises the rate limit. Lichess refuses a token that is no longer valid or lacks the
+// `study:read` scope, even for a page that is open to everyone, so a refused request is sent again without the token.
+async function fetchWithOptionalToken(url: string, accept: string): Promise<Response> {
   const token = process.env["LICHESS_TOKEN"];
+  if (!token) return fetchWithRateLimit(url, buildHeaders(accept));
+  const response = await fetchWithRateLimit(url, buildHeaders(accept, token));
+  if (!isRefused(response)) return response;
+  console.warn(`Lichess answered ${response.status} with the token for ${url}, trying without it.`);
+  return fetchWithRateLimit(url, buildHeaders(accept));
+}
+
+function buildHeaders(accept: string, token?: string): Record<string, string> {
+  const headers: Record<string, string> = { Accept: accept, "User-Agent": config.lichess.userAgent };
   if (token) headers["Authorization"] = `Bearer ${token}`;
   return headers;
+}
+
+function isRefused(response: Response): boolean {
+  return response.status === 401 || response.status === 403;
 }
 
 async function fetchWithRateLimit(url: string, headers: Record<string, string>): Promise<Response> {
