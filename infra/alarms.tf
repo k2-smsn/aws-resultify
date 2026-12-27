@@ -62,47 +62,24 @@ resource "aws_cloudwatch_metric_alarm" "games_waiting" {
 }
 
 # One failed planner run only means Lichess did not answer, and the next run reads the same window. Three hours without
-# a run that worked need a look. Errors alone are not counted, because Lambda tries a failed run again within minutes,
-# so the errors of one run can fall into two hours even when the last try works. Missing data counts as a failure,
-# because it means the planner did not run at all.
+# a run that worked need a look. Lambda records 0 errors for a run that worked and 1 for a run that failed, so the lowest
+# value of an hour is above 0 only when every run of that hour failed, its retries included. One metric is used, because
+# Lambda's count of runs can arrive before its count of errors, and comparing the two shows a failed run as one that
+# worked for a minute. Missing data counts as a failure, because it means the planner did not run at all.
 resource "aws_cloudwatch_metric_alarm" "planner_errors" {
   alarm_name          = "${local.name}-planner-errors"
   alarm_description   = "No planner run has worked for three hours. See the log group /aws/lambda/${local.name}-planner."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Errors"
+  dimensions          = { FunctionName = aws_lambda_function.planner.function_name }
+  statistic           = "Minimum"
+  period              = 3600
   evaluation_periods  = 3
   datapoints_to_alarm = 3
-  threshold           = 1
-  comparison_operator = "LessThanThreshold"
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "breaching"
   alarm_actions       = [aws_sns_topic.alerts.arn]
-
-  metric_query {
-    id          = "successes"
-    expression  = "invocations - errors"
-    label       = "Planner runs that worked"
-    return_data = true
-  }
-
-  metric_query {
-    id = "invocations"
-    metric {
-      namespace   = "AWS/Lambda"
-      metric_name = "Invocations"
-      dimensions  = { FunctionName = aws_lambda_function.planner.function_name }
-      stat        = "Sum"
-      period      = 3600
-    }
-  }
-
-  metric_query {
-    id = "errors"
-    metric {
-      namespace   = "AWS/Lambda"
-      metric_name = "Errors"
-      dimensions  = { FunctionName = aws_lambda_function.planner.function_name }
-      stat        = "Sum"
-      period      = 3600
-    }
-  }
 }
 
 # The publisher kept failing after the stream's retries, so new games are not listed.
