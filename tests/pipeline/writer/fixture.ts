@@ -12,7 +12,7 @@ const PGN = splitPgn(readFileSync(new URL("../../fixtures/london-rapid-round-10.
 
 export const EVALS = JSON.parse(readFileSync(new URL("../../fixtures/evals-nTursEhj.json", import.meta.url), "utf8")) as GameEvals;
 
-const CANDIDATE: Candidate = {
+export const CANDIDATE: Candidate = {
   gameId: "nTursEhj",
   tourId: "tour",
   tourName: "London Chess Classic 2026: Super Rapidplay",

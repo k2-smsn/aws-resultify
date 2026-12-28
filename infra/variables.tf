@@ -43,7 +43,7 @@ variable "analyser_architecture" {
 }
 
 variable "analyser_memory_mb" {
-  description = "Memory of the analyser in MB. Lambda gives one core for about every 1769 MB, and Stockfish runs four threads."
+  description = "Memory of the analyser in MB. Lambda gives one core for about every 1769 MB, and Stockfish runs one thread, so less than that slows it down."
   type        = number
   default     = 6144
 }

@@ -22,7 +22,7 @@ export interface GameEvals {
   engine: string;
   depth: number;
   multiPv: number;
-  // The start position first, then the position after each ply.
+  // The start position first, then the position after each ply. A run that was cut off holds only the first ones.
   positions: PositionEval[];
 }
 
@@ -40,4 +40,6 @@ export interface EngineSettings {
   startTimeoutMs: number;
   positionTimeoutMs: number;
   maxRestarts: number;
+  // Unix milliseconds after which no new position is started. Absent when the run has no time limit, as locally.
+  stopAt?: number;
 }

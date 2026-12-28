@@ -58,14 +58,22 @@ export const config = {
   // shows when a move was the only good one.
   engine: {
     depth: 18,
-    threads: 4,
+    // One thread reaches a fixed depth soonest on the analyser's 3008 MB, which give it under 2 vCPUs. More threads only
+    // take turns on them: held to two cores, 4 threads took over 3 times as long as 1.
+    threads: 1,
     hashMb: 256,
     multiPv: 2,
     startTimeoutMs: 15_000,
-    // One position at depth 18 with two lines takes a few seconds on four threads, so a minute means the engine is
-    // stuck.
+    // One position at depth 18 with two lines takes a few seconds, so a minute means the engine is stuck.
     positionTimeoutMs: 60_000,
     maxRestarts: 2,
+  },
+
+  // ANALYSER
+  analyser: {
+    // The engine starts no new position in the last part of the Lambda's time. It covers one position at its time limit
+    // and the write of the outcome.
+    reserveMs: 90_000,
   },
 
   // FACTS

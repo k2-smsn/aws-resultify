@@ -91,7 +91,7 @@ resource "aws_lambda_function" "planner" {
 }
 
 # ANALYSER
-# One game per call: engine, facts and text. Stockfish gets about four cores at 6 GB.
+# One game per call: engine, facts and text. Stockfish searches on one thread, and the memory sets how much CPU it gets.
 resource "aws_lambda_function" "analyser" {
   function_name    = "${local.name}-analyser"
   role             = aws_iam_role.analyser.arn

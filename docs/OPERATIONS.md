@@ -33,10 +33,14 @@ All alarms email the address in `terraform.tfvars` through one SNS topic.
 | Alarm | Means |
 |---|---|
 | `resultify-aws-games-dlq` | A game failed twice and is in the dead-letter queue. |
-| `resultify-aws-games-waiting` | A game has waited over an hour, so the analyser is stuck or cannot start. |
+| `resultify-aws-games-waiting` | A game has waited over an hour, so the analyser is stuck, slow or cannot start. |
 | `resultify-aws-analyser-errors` | The analyser failed. |
 | `resultify-aws-planner-errors` | No planner run has worked for three hours, or the planner has stopped running. One failed run only means Lichess did not answer. |
 | `resultify-aws-publisher-errors` | The publisher failed. |
+
+The engine results are stored after every position, and the engine stops 90 seconds before the Lambda's 15 minutes are
+over. A game that needs more time is marked `failed` with `ran out of time`, and its next try goes on from the last
+position.
 
 A game that fails twice is marked `failed` in the table with the error. The message holds the whole game, so after
 fixing the cause, move it back to the games queue and the analyser tries again (the planner never queues a game
